@@ -106,6 +106,7 @@
             Preview
           </button>
         </div>
+        <button type="button" onclick="logoutAdmin()" class="px-3 py-1 rounded-full text-xs font-semibold bg-white/10 hover:bg-white/20 text-white transition">Logout</button>
       </div>
     </div>
   </nav>
@@ -211,7 +212,19 @@
     </section>
   </main>
 
-  <!-- ==================== ADMIN STUDIO (?admin=1) ==================== -->
+  <!-- ==================== ADMIN LOGIN (plain URL, no ?id=) ==================== -->
+  <main id="loginContainer" class="hidden max-w-sm mx-auto px-4 pt-16 pb-16 min-h-screen flex flex-col justify-center">
+    <section class="keepsake-card p-8 text-center">
+      <p class="text-[11px] uppercase tracking-[0.22em] mb-2" style="color: var(--accent-text)">Studio</p>
+      <h1 class="text-2xl font-semibold mb-5 burmese-text editorial-title">Admin ဝင်ရန်</h1>
+      <input id="loginEmail" type="email" placeholder="Email" autocomplete="username" class="w-full px-4 py-3 rounded-2xl border border-neutral-300 bg-white text-neutral-900 text-sm mb-3" />
+      <input id="loginPassword" type="password" placeholder="Password" autocomplete="current-password" onkeydown="if(event.key==='Enter')handleLogin()" class="w-full px-4 py-3 rounded-2xl border border-neutral-300 bg-white text-neutral-900 text-sm mb-3" />
+      <p id="loginError" class="hidden text-xs text-rose-600 mb-3 burmese-text"></p>
+      <button id="loginBtn" type="button" onclick="handleLogin()" class="w-full py-3 rounded-full themed-btn text-white font-semibold text-sm burmese-text">ဝင်မယ်</button>
+    </section>
+  </main>
+
+  <!-- ==================== ADMIN STUDIO ==================== -->
   <main id="adminContainer" class="hidden max-w-3xl mx-auto px-4 pt-6 pb-28">
     <div class="bg-white/95 text-neutral-900 rounded-3xl border border-neutral-200 shadow-xl p-6 sm:p-8 space-y-6">
       <div class="flex flex-wrap items-start justify-between gap-3 pb-4 border-b border-neutral-200">
@@ -357,7 +370,8 @@
   <script>
     // Firebase Realtime Database (connected)
     const FIREBASE_CONFIG = {
-      databaseURL: "https://memorygift-44f6c-default-rtdb.asia-southeast1.firebasedatabase.app"
+      databaseURL: "https://memorygift-44f6c-default-rtdb.asia-southeast1.firebasedatabase.app",
+      apiKey: "AIzaSyA3yhBxEdKHLYsiH9knfHNrnBMFHVv7tCk"
     };
 
     const svgUri = (svg) => `url("data:image/svg+xml,${encodeURIComponent(svg.trim())}")`;
@@ -609,16 +623,46 @@
 
     async function saveGiftRecord(id, payload) {
       if (hasFirebase()) {
-        const res = await fetch(`${dbBase()}/gifts/${encodeURIComponent(id)}.json`, {
+        const token = await getIdToken();
+        const res = await fetch(`${dbBase()}/gifts/${encodeURIComponent(id)}.json?auth=${encodeURIComponent(token)}`, {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(payload)
         });
-        if (!res.ok) throw new Error(`Firebase write failed (${res.status}) — Rules ကို စစ်ပါ`);
+        if (!res.ok) throw new Error(`Firebase write failed (${res.status}) — Rules / Login ကို စစ်ပါ`);
       }
       const map = readLocalMap();
       map[id] = payload;
       writeLocalMap(map);
+    }
+
+    // Starts the 72h clock using Firebase server time. Returns the (existing or new) timestamp.
+    async function markFirstView(id) {
+      if (!hasFirebase()) return Date.now();
+      const url = `${dbBase()}/gifts/${encodeURIComponent(id)}/firstViewedAt.json`;
+      try {
+        const res = await fetch(url, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ ".sv": "timestamp" })
+        });
+        if (res.ok) {
+          const v = await res.json();
+          if (typeof v === "number") return v;
+        }
+      } catch {
+        // fall through to re-read
+      }
+      try {
+        const r = await fetch(url);
+        if (r.ok) {
+          const v = await r.json();
+          if (typeof v === "number") return v;
+        }
+      } catch {
+        // ignore
+      }
+      return Date.now();
     }
 
     async function loadGiftRecord(id) {
@@ -626,11 +670,11 @@
         try {
           const res = await fetch(`${dbBase()}/gifts/${encodeURIComponent(id)}.json`);
           if (res.ok) {
-            const remote = await res.json();
-            if (remote) return remote;
+            // Firebase is the source of truth: null means deleted / not found.
+            return (await res.json()) || null;
           }
         } catch {
-          // Fall back to local map if network is unavailable
+          // Fall back to local map only if the network is unavailable
         }
       }
       const map = readLocalMap();
@@ -824,8 +868,10 @@
       document.getElementById("loadingScreen").classList.add("hidden");
       document.getElementById("notFoundScreen").classList.add("hidden");
 
-      const expiryTime = (appData.createdAt || Date.now()) + SEVENTY_TWO_HOURS_MS;
-      const isExpired = simulateExpired || (Date.now() > expiryTime);
+      // The 72h clock starts at the recipient's first view (firstViewedAt), not at link creation.
+      const started = Boolean(appData.firstViewedAt);
+      const expiryTime = started ? appData.firstViewedAt + SEVENTY_TWO_HOURS_MS : 0;
+      const isExpired = simulateExpired || (started && Date.now() > expiryTime);
 
       document.getElementById("timerBanner").classList.toggle("hidden", isExpired);
       document.getElementById("expiredScreen").classList.toggle("hidden", !isExpired);
@@ -836,6 +882,12 @@
 
       document.getElementById("displayNickname").textContent = appData.nickname;
       document.getElementById("displayIntro").textContent = appData.intro;
+
+      if (!started) {
+        // Admin preview / not yet registered: show a full, non-running 72h.
+        document.getElementById("countdownText").textContent = "72:00:00";
+        return;
+      }
 
       function updateTimer() {
         const diff = expiryTime - Date.now();
@@ -1078,8 +1130,32 @@
       document.body.removeChild(ta);
     }
 
-    function renderRecentLinks() {
-      const map = readLocalMap();
+    let pendingDeleteId = null;
+
+    async function fetchAllGifts() {
+      const local = readLocalMap();
+      if (!hasFirebase() || !isAdminSession()) return local;
+      try {
+        const token = await getIdToken();
+        const res = await fetch(`${dbBase()}/gifts.json?auth=${encodeURIComponent(token)}`);
+        if (!res.ok) return local;
+        return (await res.json()) || {};
+      } catch {
+        return local;
+      }
+    }
+
+    function remainingLabel(item) {
+      if (!item.firstViewedAt) return "🕓 မကြည့်ရသေးပါ (ကြည့်မှ ၇၂ နာရီ စမယ်)";
+      const left = item.firstViewedAt + SEVENTY_TWO_HOURS_MS - Date.now();
+      if (left <= 0) return "⏰ သက်တမ်းကုန်";
+      const h = Math.floor(left / 3600000);
+      const m = Math.floor((left % 3600000) / 60000);
+      return `⏳ ကျန် ${h}နာရီ ${m}မိနစ်`;
+    }
+
+    async function renderRecentLinks() {
+      const map = await fetchAllGifts();
       const entries = Object.entries(map).sort((a, b) => (b[1].createdAt || 0) - (a[1].createdAt || 0));
       document.getElementById("batchCountBadge").textContent = `${entries.length} links`;
       const list = document.getElementById("recentLinksList");
@@ -1087,21 +1163,58 @@
         list.innerHTML = "မထုတ်ရသေးပါ။";
         return;
       }
-      list.innerHTML = entries.slice(0, 12).map(([id, item]) => {
+      list.innerHTML = entries.slice(0, 30).map(([id, item]) => {
         const t = getTheme(item.themeId);
         const url = buildShortUrl(id);
+        const confirming = pendingDeleteId === id;
+        const actions = confirming
+          ? `<div class="shrink-0 flex gap-1.5">
+               <button type="button" data-id="${escapeAttr(id)}" onclick="cancelDelete()" class="px-2.5 py-1 rounded-lg bg-white border border-neutral-300 text-neutral-700 text-[11px] font-semibold">မဖျက်တော့</button>
+               <button type="button" data-id="${escapeAttr(id)}" onclick="deleteGift(this.dataset.id)" class="px-2.5 py-1 rounded-lg bg-rose-600 text-white text-[11px] font-semibold">ဖျက်မယ်</button>
+             </div>`
+          : `<div class="shrink-0 flex gap-1.5">
+               <button type="button" data-copy-url="${escapeAttr(url)}" onclick="copyFromAttr(this)" class="px-2.5 py-1 rounded-lg bg-neutral-900 text-white text-[11px] font-semibold">Copy</button>
+               <button type="button" data-id="${escapeAttr(id)}" onclick="askDelete(this.dataset.id)" class="px-2.5 py-1 rounded-lg bg-white border border-rose-300 text-rose-700 text-[11px] font-semibold">Delete</button>
+             </div>`;
         return `
-          <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-white border border-neutral-200">
+          <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-white border ${confirming ? "border-rose-300" : "border-neutral-200"}">
             <div class="min-w-0">
               <div class="font-semibold text-neutral-800 truncate">${escapeAttr(item.nickname)} • ${t.icon} ${t.name}</div>
               <div class="font-mono text-[11px] text-neutral-500 truncate">${escapeAttr(url)}</div>
+              <div class="text-[11px] text-neutral-500">${confirming ? "ဖျက်လိုက်ရင် လက်ခံသူ link လည်း ချက်ချင်း ပျက်မယ်။ သေချာလား?" : remainingLabel(item)}</div>
             </div>
-            <button type="button" data-copy-url="${escapeAttr(url)}" onclick="copyFromAttr(this)" class="shrink-0 px-2.5 py-1 rounded-lg bg-neutral-900 text-white text-[11px] font-semibold">
-              Copy
-            </button>
+            ${actions}
           </div>
         `;
       }).join("");
+    }
+
+    function askDelete(id) {
+      pendingDeleteId = id;
+      renderRecentLinks();
+    }
+
+    function cancelDelete() {
+      pendingDeleteId = null;
+      renderRecentLinks();
+    }
+
+    async function deleteGift(id) {
+      try {
+        if (hasFirebase()) {
+          const token = await getIdToken();
+          const res = await fetch(`${dbBase()}/gifts/${encodeURIComponent(id)}.json?auth=${encodeURIComponent(token)}`, { method: "DELETE" });
+          if (!res.ok) throw new Error(`ဖျက်လို့မရပါ (${res.status}) — Firebase Rules အသစ်ကို Publish လုပ်ထားလား စစ်ပါ`);
+        }
+        const map = readLocalMap();
+        delete map[id];
+        writeLocalMap(map);
+        pendingDeleteId = null;
+        showToast("Link ကို ဖျက်လိုက်ပါပြီ။");
+        renderRecentLinks();
+      } catch (e) {
+        showToast(e.message || "ဖျက်လို့မရပါ။");
+      }
     }
 
     function copyFromAttr(el) {
@@ -1137,7 +1250,9 @@
         appData.createdAt = Date.now();
 
         const id = randomShortId(6);
-        await saveGiftRecord(id, appData);
+        const payload = { ...appData };
+        delete payload.firstViewedAt;
+        await saveGiftRecord(id, payload);
 
         const shortUrl = buildShortUrl(id);
         document.getElementById("shareUrlInput").value = shortUrl;
@@ -1162,6 +1277,119 @@
       showToast("Short 72-Hour Link ကို Copy ကူးပြီးပါပြီ!");
     }
 
+    const ADMIN_SESSION_KEY = "keepsake_admin_auth_v2";
+
+    function readAuth() {
+      try { return JSON.parse(sessionStorage.getItem(ADMIN_SESSION_KEY) || "null"); } catch { return null; }
+    }
+
+    function writeAuth(obj) {
+      try {
+        if (obj) sessionStorage.setItem(ADMIN_SESSION_KEY, JSON.stringify(obj));
+        else sessionStorage.removeItem(ADMIN_SESSION_KEY);
+      } catch {}
+    }
+
+    function isAdminSession() {
+      const a = readAuth();
+      return Boolean(a && a.refreshToken);
+    }
+
+    function authErrorText(code) {
+      const c = String(code || "");
+      if (c.includes("INVALID_LOGIN_CREDENTIALS") || c.includes("INVALID_PASSWORD") || c.includes("EMAIL_NOT_FOUND")) return "Email သို့မဟုတ် Password မှားနေပါတယ်။";
+      if (c.includes("API_KEY") || c.includes("API key")) return "API Key မှားနေပါတယ်။ Firebase ကနေ ပြန် copy ကူးပါ။";
+      if (c.includes("TOO_MANY")) return "မှားများလွန်းလို့ ခဏစောင့်ပြီး ပြန်စမ်းပါ။";
+      if (c.includes("OPERATION_NOT_ALLOWED")) return "Firebase မှာ Email/Password ကို Enable လုပ်ထားခြင်း မရှိသေးပါ။";
+      return "ဝင်လို့မရပါ (" + c + ")";
+    }
+
+    async function getIdToken() {
+      const a = readAuth();
+      if (!a || !a.refreshToken) throw new Error("Admin login ပြန်ဝင်ပါ။");
+      if (a.idToken && Date.now() < (a.expiresAt || 0) - 60000) return a.idToken;
+      const res = await fetch(`https://securetoken.googleapis.com/v1/token?key=${encodeURIComponent(FIREBASE_CONFIG.apiKey)}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: `grant_type=refresh_token&refresh_token=${encodeURIComponent(a.refreshToken)}`
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        writeAuth(null);
+        throw new Error("Session ကုန်သွားပါပြီ၊ Logout လုပ်ပြီး ပြန်ဝင်ပါ။");
+      }
+      const next = {
+        idToken: data.id_token,
+        refreshToken: data.refresh_token || a.refreshToken,
+        expiresAt: Date.now() + Number(data.expires_in || 3600) * 1000
+      };
+      writeAuth(next);
+      return next.idToken;
+    }
+
+    function showLogin() {
+      document.getElementById("recipientContainer").classList.add("hidden");
+      document.getElementById("adminContainer").classList.add("hidden");
+      document.getElementById("adminNavBar").classList.add("hidden");
+      document.getElementById("previewHelperBar").classList.add("hidden");
+      document.getElementById("loginContainer").classList.remove("hidden");
+    }
+
+    function unlockAdmin() {
+      document.getElementById("loginContainer").classList.add("hidden");
+      document.getElementById("previewHelperBar").classList.remove("hidden");
+      studioVisible = true;
+      document.getElementById("adminNavBar").classList.remove("hidden");
+      switchMode("admin");
+    }
+
+    async function handleLogin() {
+      const email = document.getElementById("loginEmail").value.trim();
+      const pass = document.getElementById("loginPassword").value;
+      const errEl = document.getElementById("loginError");
+      const btn = document.getElementById("loginBtn");
+      if (!email || !pass) {
+        errEl.textContent = "Email နဲ့ Password နှစ်ခုလုံး ထည့်ပါ။";
+        errEl.classList.remove("hidden");
+        return;
+      }
+      btn.disabled = true;
+      btn.textContent = "စစ်နေပါတယ်...";
+      try {
+        const res = await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=${encodeURIComponent(FIREBASE_CONFIG.apiKey)}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email, password: pass, returnSecureToken: true })
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          errEl.textContent = authErrorText(data && data.error && data.error.message);
+          errEl.classList.remove("hidden");
+          return;
+        }
+        writeAuth({
+          idToken: data.idToken,
+          refreshToken: data.refreshToken,
+          expiresAt: Date.now() + Number(data.expiresIn || 3600) * 1000
+        });
+        errEl.classList.add("hidden");
+        document.getElementById("loginPassword").value = "";
+        unlockAdmin();
+      } catch (e) {
+        errEl.textContent = "Internet ချိတ်ဆက်မှု စစ်ပါ။";
+        errEl.classList.remove("hidden");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "ဝင်မယ်";
+      }
+    }
+
+    function logoutAdmin() {
+      writeAuth(null);
+      studioVisible = false;
+      showLogin();
+    }
+
     async function bootstrap() {
       populateHelperThemeSelect();
 
@@ -1172,12 +1400,14 @@
       }
 
       const params = new URLSearchParams(window.location.search);
-      const isAdmin = params.get("admin") === "1";
       const giftId = params.get("id");
+      // Plain URL (no ?id=) = admin area behind password. Any ?id= link = recipient only.
+      const isAdmin = !giftId;
 
-      // Preview helper bar is only for the owner (?admin=1). Recipients never see it.
-      if (isAdmin) {
-        document.getElementById("previewHelperBar").classList.remove("hidden");
+      if (isAdmin && !isAdminSession()) {
+        applyTheme(appData.themeId);
+        showLogin();
+        return;
       }
 
       if (giftId) {
@@ -1193,6 +1423,10 @@
           return;
         }
         appData = { ...createPreset(found.category || "makeup"), ...found };
+        // Only a real recipient (not a logged-in admin) starts the clock.
+        if (!appData.firstViewedAt && !isAdminSession()) {
+          appData.firstViewedAt = await markFirstView(giftId);
+        }
       }
 
       const theme = getTheme(appData.themeId);
@@ -1202,9 +1436,7 @@
       applyTheme(theme.id);
 
       if (isAdmin) {
-        studioVisible = true;
-        document.getElementById("adminNavBar").classList.remove("hidden");
-        switchMode("admin");
+        unlockAdmin();
       } else {
         switchMode("recipient");
       }

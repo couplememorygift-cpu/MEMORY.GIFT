@@ -106,7 +106,6 @@
             Preview
           </button>
         </div>
-        <button type="button" onclick="logoutAdmin()" class="px-3 py-1 rounded-full text-xs font-semibold bg-white/10 hover:bg-white/20 text-white transition">Logout</button>
       </div>
     </div>
   </nav>
@@ -212,19 +211,7 @@
     </section>
   </main>
 
-  <!-- ==================== ADMIN LOGIN (plain URL, no ?id=) ==================== -->
-  <main id="loginContainer" class="hidden max-w-sm mx-auto px-4 pt-16 pb-16 min-h-screen flex flex-col justify-center">
-    <section class="keepsake-card p-8 text-center">
-      <p class="text-[11px] uppercase tracking-[0.22em] mb-2" style="color: var(--accent-text)">Studio</p>
-      <h1 class="text-2xl font-semibold mb-5 burmese-text editorial-title">Admin ဝင်ရန်</h1>
-      <input id="loginEmail" type="email" placeholder="Email" autocomplete="username" class="w-full px-4 py-3 rounded-2xl border border-neutral-300 bg-white text-neutral-900 text-sm mb-3" />
-      <input id="loginPassword" type="password" placeholder="Password" autocomplete="current-password" onkeydown="if(event.key==='Enter')handleLogin()" class="w-full px-4 py-3 rounded-2xl border border-neutral-300 bg-white text-neutral-900 text-sm mb-3" />
-      <p id="loginError" class="hidden text-xs text-rose-600 mb-3 burmese-text"></p>
-      <button id="loginBtn" type="button" onclick="handleLogin()" class="w-full py-3 rounded-full themed-btn text-white font-semibold text-sm burmese-text">ဝင်မယ်</button>
-    </section>
-  </main>
-
-  <!-- ==================== ADMIN STUDIO ==================== -->
+  <!-- ==================== ADMIN STUDIO (?admin=1) ==================== -->
   <main id="adminContainer" class="hidden max-w-3xl mx-auto px-4 pt-6 pb-28">
     <div class="bg-white/95 text-neutral-900 rounded-3xl border border-neutral-200 shadow-xl p-6 sm:p-8 space-y-6">
       <div class="flex flex-wrap items-start justify-between gap-3 pb-4 border-b border-neutral-200">
@@ -370,8 +357,7 @@
   <script>
     // Firebase Realtime Database (connected)
     const FIREBASE_CONFIG = {
-      databaseURL: "https://memorygift-44f6c-default-rtdb.asia-southeast1.firebasedatabase.app",
-      apiKey: "AIzaSyA3yhBxEdKHLYsiH9knfHNrnBMFHVv7tCk"
+      databaseURL: "https://memorygift-44f6c-default-rtdb.asia-southeast1.firebasedatabase.app"
     };
 
     const svgUri = (svg) => `url("data:image/svg+xml,${encodeURIComponent(svg.trim())}")`;
@@ -623,13 +609,12 @@
 
     async function saveGiftRecord(id, payload) {
       if (hasFirebase()) {
-        const token = await getIdToken();
-        const res = await fetch(`${dbBase()}/gifts/${encodeURIComponent(id)}.json?auth=${encodeURIComponent(token)}`, {
+        const res = await fetch(`${dbBase()}/gifts/${encodeURIComponent(id)}.json`, {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(payload)
         });
-        if (!res.ok) throw new Error(`Firebase write failed (${res.status}) — Rules / Login ကို စစ်ပါ`);
+        if (!res.ok) throw new Error(`Firebase write failed (${res.status}) — Rules ကို စစ်ပါ`);
       }
       const map = readLocalMap();
       map[id] = payload;
@@ -1177,119 +1162,6 @@
       showToast("Short 72-Hour Link ကို Copy ကူးပြီးပါပြီ!");
     }
 
-    const ADMIN_SESSION_KEY = "keepsake_admin_auth_v2";
-
-    function readAuth() {
-      try { return JSON.parse(sessionStorage.getItem(ADMIN_SESSION_KEY) || "null"); } catch { return null; }
-    }
-
-    function writeAuth(obj) {
-      try {
-        if (obj) sessionStorage.setItem(ADMIN_SESSION_KEY, JSON.stringify(obj));
-        else sessionStorage.removeItem(ADMIN_SESSION_KEY);
-      } catch {}
-    }
-
-    function isAdminSession() {
-      const a = readAuth();
-      return Boolean(a && a.refreshToken);
-    }
-
-    function authErrorText(code) {
-      const c = String(code || "");
-      if (c.includes("INVALID_LOGIN_CREDENTIALS") || c.includes("INVALID_PASSWORD") || c.includes("EMAIL_NOT_FOUND")) return "Email သို့မဟုတ် Password မှားနေပါတယ်။";
-      if (c.includes("API_KEY") || c.includes("API key")) return "API Key မှားနေပါတယ်။ Firebase ကနေ ပြန် copy ကူးပါ။";
-      if (c.includes("TOO_MANY")) return "မှားများလွန်းလို့ ခဏစောင့်ပြီး ပြန်စမ်းပါ။";
-      if (c.includes("OPERATION_NOT_ALLOWED")) return "Firebase မှာ Email/Password ကို Enable လုပ်ထားခြင်း မရှိသေးပါ။";
-      return "ဝင်လို့မရပါ (" + c + ")";
-    }
-
-    async function getIdToken() {
-      const a = readAuth();
-      if (!a || !a.refreshToken) throw new Error("Admin login ပြန်ဝင်ပါ။");
-      if (a.idToken && Date.now() < (a.expiresAt || 0) - 60000) return a.idToken;
-      const res = await fetch(`https://securetoken.googleapis.com/v1/token?key=${encodeURIComponent(FIREBASE_CONFIG.apiKey)}`, {
-        method: "POST",
-        headers: { "Content-Type": "application/x-www-form-urlencoded" },
-        body: `grant_type=refresh_token&refresh_token=${encodeURIComponent(a.refreshToken)}`
-      });
-      const data = await res.json();
-      if (!res.ok) {
-        writeAuth(null);
-        throw new Error("Session ကုန်သွားပါပြီ၊ Logout လုပ်ပြီး ပြန်ဝင်ပါ။");
-      }
-      const next = {
-        idToken: data.id_token,
-        refreshToken: data.refresh_token || a.refreshToken,
-        expiresAt: Date.now() + Number(data.expires_in || 3600) * 1000
-      };
-      writeAuth(next);
-      return next.idToken;
-    }
-
-    function showLogin() {
-      document.getElementById("recipientContainer").classList.add("hidden");
-      document.getElementById("adminContainer").classList.add("hidden");
-      document.getElementById("adminNavBar").classList.add("hidden");
-      document.getElementById("previewHelperBar").classList.add("hidden");
-      document.getElementById("loginContainer").classList.remove("hidden");
-    }
-
-    function unlockAdmin() {
-      document.getElementById("loginContainer").classList.add("hidden");
-      document.getElementById("previewHelperBar").classList.remove("hidden");
-      studioVisible = true;
-      document.getElementById("adminNavBar").classList.remove("hidden");
-      switchMode("admin");
-    }
-
-    async function handleLogin() {
-      const email = document.getElementById("loginEmail").value.trim();
-      const pass = document.getElementById("loginPassword").value;
-      const errEl = document.getElementById("loginError");
-      const btn = document.getElementById("loginBtn");
-      if (!email || !pass) {
-        errEl.textContent = "Email နဲ့ Password နှစ်ခုလုံး ထည့်ပါ။";
-        errEl.classList.remove("hidden");
-        return;
-      }
-      btn.disabled = true;
-      btn.textContent = "စစ်နေပါတယ်...";
-      try {
-        const res = await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=${encodeURIComponent(FIREBASE_CONFIG.apiKey)}`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ email, password: pass, returnSecureToken: true })
-        });
-        const data = await res.json();
-        if (!res.ok) {
-          errEl.textContent = authErrorText(data && data.error && data.error.message);
-          errEl.classList.remove("hidden");
-          return;
-        }
-        writeAuth({
-          idToken: data.idToken,
-          refreshToken: data.refreshToken,
-          expiresAt: Date.now() + Number(data.expiresIn || 3600) * 1000
-        });
-        errEl.classList.add("hidden");
-        document.getElementById("loginPassword").value = "";
-        unlockAdmin();
-      } catch (e) {
-        errEl.textContent = "Internet ချိတ်ဆက်မှု စစ်ပါ။";
-        errEl.classList.remove("hidden");
-      } finally {
-        btn.disabled = false;
-        btn.textContent = "ဝင်မယ်";
-      }
-    }
-
-    function logoutAdmin() {
-      writeAuth(null);
-      studioVisible = false;
-      showLogin();
-    }
-
     async function bootstrap() {
       populateHelperThemeSelect();
 
@@ -1300,14 +1172,12 @@
       }
 
       const params = new URLSearchParams(window.location.search);
+      const isAdmin = params.get("admin") === "1";
       const giftId = params.get("id");
-      // Plain URL (no ?id=) = admin area behind password. Any ?id= link = recipient only.
-      const isAdmin = !giftId;
 
-      if (isAdmin && !isAdminSession()) {
-        applyTheme(appData.themeId);
-        showLogin();
-        return;
+      // Preview helper bar is only for the owner (?admin=1). Recipients never see it.
+      if (isAdmin) {
+        document.getElementById("previewHelperBar").classList.remove("hidden");
       }
 
       if (giftId) {
@@ -1332,7 +1202,9 @@
       applyTheme(theme.id);
 
       if (isAdmin) {
-        unlockAdmin();
+        studioVisible = true;
+        document.getElementById("adminNavBar").classList.remove("hidden");
+        switchMode("admin");
       } else {
         switchMode("recipient");
       }

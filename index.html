@@ -91,11 +91,11 @@
 </head>
 <body class="antialiased overflow-x-hidden">
 
-  <!-- Studio Admin Top Bar -->
+  <!-- Studio Admin Top Bar (only when ?admin=1) -->
   <nav id="adminNavBar" class="hidden sticky top-0 z-40 bg-neutral-950/95 backdrop-blur text-white border-b border-white/10">
     <div class="max-w-3xl mx-auto px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
       <div class="text-xs tracking-wide text-neutral-300">
-        Studio Admin • <span id="adminNavLabel" class="text-white font-semibold"></span>
+        Studio Admin • <span class="text-white font-semibold">Apologize / Birthday / Anniversary (15)</span>
       </div>
       <div class="flex items-center gap-2">
         <div class="flex bg-neutral-900 p-1 rounded-full border border-white/10">
@@ -110,7 +110,6 @@
     </div>
   </nav>
 
-  <!-- Inline Notification Banner -->
   <div id="statusToast" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-50 max-w-sm w-[90%] px-4 py-2.5 rounded-2xl bg-neutral-900 text-white text-xs font-medium shadow-xl border border-white/15 flex items-center justify-between gap-3">
     <span id="statusToastText" class="burmese-text"></span>
     <button type="button" onclick="hideToast()" class="text-neutral-400 hover:text-white text-xs shrink-0">✕</button>
@@ -212,7 +211,7 @@
     </section>
   </main>
 
-  <!-- ==================== ADMIN STUDIO ==================== -->
+  <!-- ==================== ADMIN STUDIO (?admin=1) ==================== -->
   <main id="adminContainer" class="hidden max-w-3xl mx-auto px-4 pt-6 pb-28">
     <div class="bg-white/95 text-neutral-900 rounded-3xl border border-neutral-200 shadow-xl p-6 sm:p-8 space-y-6">
       <div class="flex flex-wrap items-start justify-between gap-3 pb-4 border-b border-neutral-200">
@@ -233,7 +232,7 @@
         </label>
         <input id="inputBaseUrl" type="url" placeholder="https://brand-studio.github.io/keepsake/" class="w-full px-3.5 py-2 rounded-xl bg-white border border-neutral-200 text-xs font-mono" />
         <p class="text-[11px] text-neutral-500 burmese-text">
-          Brand နာမည်နဲ့ GitHub account သစ်ဖွင့်ပြီး publish လုပ်ထားတဲ့ URL ထည့်ထားရင် ထွက်သမျှ link တိုင်း အဲ့ဒီ URL ပဲ သုံးမယ်။
+          Brand နာမည်နဲ့ GitHub account သစ်ဖွင့်ပြီး publish လုပ်ထားတဲ့ URL ထည့်ထားရင် ထွက်သမျှ link တိုင်း အဲ့ဒီ URL ပဲ သုံးမယ်။ ဗလာထားရင် လက်ရှိ ဖွင့်ထားတဲ့ URL ကို သုံးမယ်။
         </p>
       </div>
 
@@ -333,8 +332,8 @@
     </div>
   </main>
 
-  <!-- Preview Helper Bar (admin/preview only; hidden on recipient ?id= links) -->
-  <aside id="previewHelperBar" class="fixed bottom-3 left-1/2 -translate-x-1/2 z-40 max-w-2xl w-[94%] bg-neutral-950/90 text-neutral-200 backdrop-blur-md border border-white/15 rounded-2xl px-3.5 py-2 shadow-2xl">
+  <!-- Preview Helper Bar (only visible when ?admin=1) -->
+  <aside id="previewHelperBar" class="hidden fixed bottom-3 left-1/2 -translate-x-1/2 z-40 max-w-2xl w-[94%] bg-neutral-950/90 text-neutral-200 backdrop-blur-md border border-white/15 rounded-2xl px-3.5 py-2 shadow-2xl">
     <div class="flex flex-wrap items-center justify-between gap-2 text-[11px]">
       <div class="flex items-center gap-1.5">
         <span class="px-2 py-0.5 rounded-full bg-white/10 text-white font-semibold tracking-wide">Preview Lab</span>
@@ -356,13 +355,9 @@
   </aside>
 
   <script>
-    // ============================================================
-    // FIREBASE SETUP: အဆင့် ၅ မှာ ရလာတဲ့ Database URL (/ မပါဘဲ) ကို ဒီမှာ ထည့်ပါ။
-    // ဥပမာ: "https://keepsake-brand-default-rtdb.asia-southeast1.firebasedatabase.app"
-    // ထည့်မထားရင် link တွေက ဖန်တီးတဲ့ browser ထဲမှာသာ အလုပ်လုပ်ပါမယ်။
-    // ============================================================
+    // Firebase Realtime Database (connected)
     const FIREBASE_CONFIG = {
-      databaseURL: ""
+      databaseURL: "https://memorygift-44f6c-default-rtdb.asia-southeast1.firebasedatabase.app"
     };
 
     const svgUri = (svg) => `url("data:image/svg+xml,${encodeURIComponent(svg.trim())}")`;
@@ -608,7 +603,7 @@
       try {
         localStorage.setItem(LOCAL_DB_KEY, JSON.stringify(map));
       } catch {
-        // Ignore storage quota errors in restricted preview frames
+        // Ignore storage quota errors
       }
     }
 
@@ -619,7 +614,7 @@
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(payload)
         });
-        if (!res.ok) throw new Error(`Firebase write failed (${res.status}) — Rules / URL ပြန်စစ်ပါ။`);
+        if (!res.ok) throw new Error(`Firebase write failed (${res.status}) — Rules ကို စစ်ပါ`);
       }
       const map = readLocalMap();
       map[id] = payload;
@@ -682,7 +677,6 @@
       document.getElementById("occasionPill").textContent = cat.label;
       document.getElementById("revealTag").textContent = cat.tag;
       document.getElementById("finalActionBtn").textContent = cat.btn;
-      document.getElementById("adminNavLabel").textContent = `${cat.label} / ${t.name}`;
 
       const helperSelect = document.getElementById("helperThemeSelect");
       if (helperSelect) helperSelect.value = t.id;
@@ -898,7 +892,7 @@
             btn.style.transition = "transform 0.2s ease-out";
           };
           btn.addEventListener("mouseover", dodgeHandler);
-          btn.addEventListener("touchstart", dodgeHandler, { passive: true });
+          btn.addEventListener("touchstart", dodgeHandler, { passive: false });
         } else {
           btn.onclick = () => {
             document.getElementById("feedbackText").textContent = opt.feedback || "🤍";
@@ -1060,9 +1054,9 @@
       }
       const customBase = (document.getElementById("inputBaseUrl")?.value || storedBase || "").trim();
       const origin = (window.location.origin && window.location.origin !== "null") ? window.location.origin : "https://brand-studio.github.io";
-      const pathname = window.location.pathname || "/keepsake/";
+      const pathname = (window.location.pathname || "/").replace(/index\.html$/, "");
       const fallbackBase = `${origin}${pathname}`;
-      const base = (customBase || fallbackBase).replace(/\/+$/, "");
+      const base = (customBase || fallbackBase).replace(/index\.html$/, "").replace(/\/+$/, "");
       return `${base}/?id=${encodeURIComponent(id)}`;
     }
 
@@ -1149,7 +1143,7 @@
         document.getElementById("shareUrlInput").value = shortUrl;
         document.getElementById("generatedLinkBox").classList.remove("hidden");
         document.getElementById("genStatusBadge").textContent =
-          `ID: ${id} • ${CATEGORIES[theme.category].label} / ${theme.name} • ${hasFirebase() ? "Firebase Live" : "Local Demo (Firebase URL ထည့်မှ တခြားဖုန်းပွင့်မယ်)"}`;
+          `ID: ${id} • ${CATEGORIES[theme.category].label} / ${theme.name} • ${hasFirebase() ? "Firebase Live" : "Local Demo"}`;
         renderRecentLinks();
         showToast(`Generated short link (?id=${id})`);
       } catch (err) {
@@ -1181,9 +1175,12 @@
       const isAdmin = params.get("admin") === "1";
       const giftId = params.get("id");
 
-      // လက်ခံသူ link ဖွင့်တဲ့အခါ Preview Lab bar ကို ဖျောက်ထားမယ်
+      // Preview helper bar is only for the owner (?admin=1). Recipients never see it.
+      if (isAdmin) {
+        document.getElementById("previewHelperBar").classList.remove("hidden");
+      }
+
       if (giftId) {
-        document.getElementById("previewHelperBar").classList.add("hidden");
         document.getElementById("welcomeScreen").classList.add("hidden");
         document.getElementById("loadingScreen").classList.remove("hidden");
         const found = await loadGiftRecord(giftId);

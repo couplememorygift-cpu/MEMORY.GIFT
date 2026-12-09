@@ -1,0 +1,1219 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Keepsake — Private Memory Edition</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.2/dist/confetti.browser.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Noto+Sans+Myanmar:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --page-bg-color: #f7f8f5;
+      --page-bg-image: none;
+      --page-bg-size: 100% 100%;
+      --accent-from: #5f7a58;
+      --accent-to: #d98296;
+      --accent-soft: #fdf2f5;
+      --accent-text: #8c3b52;
+      --accent-border: #efc6d1;
+      --card-bg: rgba(255, 255, 255, 0.92);
+      --card-border: 1px solid rgba(44, 48, 44, 0.22);
+      --card-ink: #1b1f1c;
+      --card-muted: #566059;
+      --letter-bg: #ffffff;
+      --letter-ink: #262c28;
+      --heading-style: normal;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', 'Noto Sans Myanmar', sans-serif;
+      background-color: var(--page-bg-color);
+      background-image: var(--page-bg-image);
+      background-size: var(--page-bg-size);
+      background-position: center;
+      background-repeat: no-repeat;
+      background-attachment: fixed;
+      min-height: 100vh;
+      color: var(--card-ink);
+      line-height: 1.75;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    .burmese-text {
+      font-family: 'Plus Jakarta Sans', 'Noto Sans Myanmar', sans-serif;
+      line-height: 1.88;
+    }
+
+    .editorial-title {
+      font-family: 'Cormorant Garamond', 'Noto Sans Myanmar', serif;
+      font-style: var(--heading-style);
+      letter-spacing: 0.01em;
+      line-height: 1.5;
+      color: var(--card-ink);
+    }
+
+    .keepsake-card {
+      background: var(--card-bg);
+      color: var(--card-ink);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: var(--card-border);
+      border-radius: 26px;
+      box-shadow: 0 24px 60px -28px rgba(15, 23, 42, 0.28);
+    }
+
+    .themed-btn {
+      background-image: linear-gradient(135deg, var(--accent-from), var(--accent-to));
+    }
+
+    .themed-badge {
+      background-color: var(--accent-soft);
+      color: var(--accent-text);
+      border-color: var(--accent-border);
+    }
+
+    #displayIntro { color: var(--card-muted); }
+    #letterCardBox { background: var(--letter-bg); color: var(--letter-ink); }
+    #displayLetter { color: var(--letter-ink); }
+
+    .fade-in {
+      animation: fadeIn 0.38s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="antialiased overflow-x-hidden">
+
+  <!-- Studio Admin Top Bar -->
+  <nav id="adminNavBar" class="hidden sticky top-0 z-40 bg-neutral-950/95 backdrop-blur text-white border-b border-white/10">
+    <div class="max-w-3xl mx-auto px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
+      <div class="text-xs tracking-wide text-neutral-300">
+        Studio Admin • <span id="adminNavLabel" class="text-white font-semibold"></span>
+      </div>
+      <div class="flex items-center gap-2">
+        <div class="flex bg-neutral-900 p-1 rounded-full border border-white/10">
+          <button id="btnAdminView" type="button" onclick="switchMode('admin')" class="px-3.5 py-1 rounded-full text-xs font-semibold bg-white text-neutral-950 transition">
+            Edit
+          </button>
+          <button id="btnRecipientView" type="button" onclick="switchMode('recipient')" class="px-3.5 py-1 rounded-full text-xs font-semibold text-neutral-300 hover:text-white transition">
+            Preview
+          </button>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Inline Notification Banner -->
+  <div id="statusToast" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-50 max-w-sm w-[90%] px-4 py-2.5 rounded-2xl bg-neutral-900 text-white text-xs font-medium shadow-xl border border-white/15 flex items-center justify-between gap-3">
+    <span id="statusToastText" class="burmese-text"></span>
+    <button type="button" onclick="hideToast()" class="text-neutral-400 hover:text-white text-xs shrink-0">✕</button>
+  </div>
+
+  <!-- ==================== RECIPIENT VIEW ==================== -->
+  <main id="recipientContainer" class="max-w-md mx-auto px-4 pt-8 pb-28 min-h-screen flex flex-col justify-center">
+    <div id="timerBanner" class="mb-5 flex justify-center">
+      <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border text-[11px] font-medium tracking-wide themed-badge">
+        <span id="themeIconDisplay">🌿</span>
+        <span>Private Edition • <strong id="countdownText" class="font-semibold tabular-nums">71:59:59</strong> ကျန်သေးသည်</span>
+      </div>
+    </div>
+
+    <section id="loadingScreen" class="hidden keepsake-card p-10 text-center">
+      <p class="text-xs uppercase tracking-[0.2em] mb-2" style="color: var(--accent-text)">Opening Keepsake</p>
+      <p class="text-sm burmese-text" style="color: var(--card-muted)">ခဏလေး စောင့်ပေးပါနော်...</p>
+    </section>
+
+    <section id="notFoundScreen" class="hidden keepsake-card p-9 text-center fade-in">
+      <p class="text-[11px] uppercase tracking-[0.22em] mb-2" style="color: var(--accent-text)">Unavailable</p>
+      <h1 class="text-2xl font-semibold mb-2 burmese-text editorial-title">ဒီ Link ကို ရှာမတွေ့ပါ</h1>
+      <p class="text-sm burmese-text" style="color: var(--card-muted)">
+        Link မှားနေတာ သို့မဟုတ် ဖျက်လိုက်ပြီးသား ဖြစ်နိုင်ပါတယ်။
+      </p>
+    </section>
+
+    <section id="expiredScreen" class="hidden keepsake-card p-9 text-center fade-in">
+      <p class="text-[11px] uppercase tracking-[0.22em] mb-2" style="color: var(--accent-text)">Archive Closed</p>
+      <h1 class="text-2xl font-semibold mb-2 burmese-text editorial-title">ဒီအမှတ်တရ Link လေး သက်တမ်းကုန်သွားပါပြီ</h1>
+      <p class="text-sm burmese-text mb-6" style="color: var(--card-muted)">
+        ၇၂ နာရီ ပြည့်သွားပြီဖြစ်လို့ ဒီစာမျက်နှာလေးကို သပ်သပ်ရပ်ရပ် ပိတ်သိမ်းလိုက်ပါပြီ။
+      </p>
+      <div class="inline-block px-4 py-2 rounded-full text-[11px] tracking-wide border themed-badge">
+        72-hour private viewing window ended
+      </div>
+    </section>
+
+    <section id="welcomeScreen" class="keepsake-card p-8 sm:p-9 text-center fade-in">
+      <div class="flex items-center justify-center gap-3 mb-5">
+        <span class="h-px w-8 bg-current opacity-20"></span>
+        <span id="occasionPill" class="text-[11px] font-semibold uppercase tracking-[0.26em]" style="color: var(--accent-text)">Apologize</span>
+        <span class="h-px w-8 bg-current opacity-20"></span>
+      </div>
+
+      <div id="heroEmojiBox" class="w-14 h-14 mx-auto mb-5 rounded-full themed-btn flex items-center justify-center text-2xl text-white shadow-sm">
+        🌿
+      </div>
+
+      <h1 id="displayNickname" class="text-3xl font-semibold mb-3 burmese-text editorial-title">ငယ်လေး အတွက်...</h1>
+      <p id="displayIntro" class="text-sm burmese-text mb-8 max-w-xs mx-auto"></p>
+
+      <button type="button" onclick="startQuiz()" class="w-full py-3.5 px-6 rounded-full themed-btn text-white font-semibold text-sm tracking-wide shadow-sm transition-all active:scale-[0.98] burmese-text">
+        စာအိတ်ဖွင့်မယ်
+      </button>
+    </section>
+
+    <section id="quizScreen" class="hidden keepsake-card p-7 sm:p-8 fade-in">
+      <div class="flex items-center justify-between text-[11px] uppercase tracking-[0.18em] font-semibold mb-2.5" style="color: var(--accent-text)">
+        <span id="questionCounter">Note 01 / 01</span>
+        <span id="progressPercent">100%</span>
+      </div>
+      <div class="w-full h-1 bg-slate-200/70 rounded-full overflow-hidden mb-7">
+        <div id="progressBar" class="h-full themed-btn transition-all duration-300" style="width: 100%"></div>
+      </div>
+
+      <h2 id="questionText" class="text-2xl font-semibold mb-6 burmese-text editorial-title"></h2>
+      <div id="optionsContainer" class="space-y-3 relative min-h-[126px]"></div>
+
+      <div id="feedbackBox" class="hidden mt-6 p-4 rounded-2xl border text-sm burmese-text fade-in themed-badge">
+        <p id="feedbackText" class="font-medium"></p>
+        <button id="nextQuestionBtn" type="button" onclick="nextQuestion()" class="mt-3.5 w-full py-2.5 rounded-full themed-btn text-white text-xs font-semibold tracking-wide">
+          ဆက်သွားမယ် →
+        </button>
+      </div>
+    </section>
+
+    <section id="revealScreen" class="hidden keepsake-card p-7 sm:p-8 fade-in">
+      <div class="text-center mb-5">
+        <span id="revealTag" class="inline-block px-3.5 py-1 rounded-full text-[11px] uppercase tracking-[0.2em] font-semibold mb-2.5 border themed-badge">
+          Apologize
+        </span>
+        <h2 id="revealHeading" class="text-2xl sm:text-3xl font-semibold burmese-text editorial-title"></h2>
+      </div>
+
+      <div id="mediaWrapper" class="mb-5 rounded-2xl overflow-hidden bg-neutral-950 border border-black/10"></div>
+
+      <div id="letterCardBox" class="p-6 rounded-2xl border border-black/10 mb-5">
+        <p id="displayLetter" class="text-sm whitespace-pre-line burmese-text"></p>
+        <div class="mt-5 pt-3.5 border-t border-black/10 flex items-center justify-between text-xs font-semibold" style="color: var(--accent-text)">
+          <span class="uppercase tracking-[0.16em] text-[10px] opacity-80">With sincerity</span>
+          <span id="displaySender">မင်းရဲ့ ကိုယ်</span>
+        </div>
+      </div>
+
+      <button id="finalActionBtn" type="button" onclick="triggerConfetti()" class="w-full py-3 rounded-full border font-semibold text-xs burmese-text themed-badge">
+        ခွင့်လွှတ်ပေးပါနော် 🤍
+      </button>
+    </section>
+  </main>
+
+  <!-- ==================== ADMIN STUDIO ==================== -->
+  <main id="adminContainer" class="hidden max-w-3xl mx-auto px-4 pt-6 pb-28">
+    <div class="bg-white/95 text-neutral-900 rounded-3xl border border-neutral-200 shadow-xl p-6 sm:p-8 space-y-6">
+      <div class="flex flex-wrap items-start justify-between gap-3 pb-4 border-b border-neutral-200">
+        <div>
+          <h1 class="text-xl font-bold burmese-text">Keepsake Link Studio</h1>
+          <p class="text-xs text-neutral-500 mt-1 burmese-text">
+            Firebase Realtime DB ချိတ်ပြီး <code class="px-1 py-0.5 bg-neutral-100 rounded">?id=xxxxxx</code> Link တိုတွေ တစ်နေ့အများကြီး ထုတ်နိုင်ပါတယ်။
+          </p>
+        </div>
+        <span id="storageModeBadge" class="px-3 py-1 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-800 border border-amber-200">
+          Local Demo Mode
+        </span>
+      </div>
+
+      <div class="p-4 rounded-2xl bg-neutral-50 border border-neutral-200 space-y-2">
+        <label class="block text-xs font-bold text-neutral-800 burmese-text">
+          Brand Base URL (Personal GitHub username ဖျောက်ရန်)
+        </label>
+        <input id="inputBaseUrl" type="url" placeholder="https://brand-studio.github.io/keepsake/" class="w-full px-3.5 py-2 rounded-xl bg-white border border-neutral-200 text-xs font-mono" />
+        <p class="text-[11px] text-neutral-500 burmese-text">
+          Brand နာမည်နဲ့ GitHub account သစ်ဖွင့်ပြီး publish လုပ်ထားတဲ့ URL ထည့်ထားရင် ထွက်သမျှ link တိုင်း အဲ့ဒီ URL ပဲ သုံးမယ်။
+        </p>
+      </div>
+
+      <div class="p-4 rounded-2xl bg-neutral-50 border border-neutral-200 space-y-3">
+        <div class="grid grid-cols-3 gap-2" id="categoryTabs"></div>
+        <div class="grid grid-cols-1 sm:grid-cols-5 gap-2" id="themeCardsGrid"></div>
+        <p id="themePreviewDesc" class="text-xs text-neutral-600 burmese-text"></p>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+          <label class="block text-xs font-semibold text-neutral-700 mb-1.5 burmese-text">လက်ခံသူ နာမည်</label>
+          <input id="inputNickname" type="text" class="w-full px-3.5 py-2.5 rounded-xl border border-neutral-200 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-neutral-700 mb-1.5 burmese-text">ပို့သူ နာမည်</label>
+          <input id="inputSender" type="text" class="w-full px-3.5 py-2.5 rounded-xl border border-neutral-200 text-sm" />
+        </div>
+      </div>
+
+      <div>
+        <label class="block text-xs font-semibold text-neutral-700 mb-1.5 burmese-text">အဖွင့်စာ</label>
+        <textarea id="inputIntro" rows="2" class="w-full px-3.5 py-2.5 rounded-xl border border-neutral-200 text-sm burmese-text"></textarea>
+      </div>
+
+      <div class="p-4 rounded-2xl bg-neutral-50 border border-neutral-200">
+        <div class="flex items-center justify-between mb-3">
+          <label class="text-xs font-bold text-neutral-900 burmese-text">မေးခွန်းများ (Q&amp;A)</label>
+          <button type="button" onclick="addQuestionBlock()" class="px-3 py-1 rounded-lg bg-neutral-900 text-white text-xs font-semibold">
+            + မေးခွန်းထပ်ထည့်
+          </button>
+        </div>
+        <div id="adminQuestionsList" class="space-y-3"></div>
+      </div>
+
+      <div>
+        <label class="block text-xs font-semibold text-neutral-700 mb-1.5 burmese-text">နောက်ဆုံး ခေါင်းစဉ်</label>
+        <input id="inputHeading" type="text" class="w-full px-3.5 py-2.5 rounded-xl border border-neutral-200 text-sm burmese-text" />
+      </div>
+
+      <div>
+        <label class="block text-xs font-semibold text-neutral-700 mb-1.5 burmese-text">အဓိက စာသား</label>
+        <textarea id="inputLetter" rows="4" class="w-full px-3.5 py-2.5 rounded-xl border border-neutral-200 text-sm burmese-text"></textarea>
+      </div>
+
+      <div class="p-4 rounded-2xl bg-neutral-50 border border-neutral-200 space-y-3">
+        <label class="block text-xs font-bold text-neutral-800 burmese-text">ဓာတ်ပုံ / MP4 / YouTube URL</label>
+        <div class="flex gap-4 text-xs">
+          <label class="flex items-center gap-1.5 cursor-pointer">
+            <input type="radio" name="mediaType" value="image" checked /> ဓာတ်ပုံ (Image URL)
+          </label>
+          <label class="flex items-center gap-1.5 cursor-pointer">
+            <input type="radio" name="mediaType" value="video" /> ဗီဒီယို (MP4 / YouTube URL)
+          </label>
+        </div>
+        <input id="inputMediaUrl" type="url" placeholder="https://youtu.be/...?t=65 သို့မဟုတ် https://..." class="w-full px-3.5 py-2 rounded-xl bg-white border border-neutral-200 text-xs" />
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-center">
+        <div class="flex items-center gap-2">
+          <button id="resetFormBtn" type="button" onclick="handleResetClick()" class="w-full py-3.5 px-4 rounded-2xl bg-neutral-100 hover:bg-neutral-200 border border-neutral-300 text-neutral-700 font-semibold text-sm burmese-text transition">
+            Reset (အသစ်စမည်)
+          </button>
+        </div>
+        <button id="generateBtn" type="button" onclick="generateShareLink()" class="sm:col-span-2 py-3.5 rounded-2xl bg-neutral-900 hover:bg-neutral-800 text-white font-bold text-sm burmese-text transition">
+          Save &amp; Generate Short 72h Link
+        </button>
+      </div>
+      <div id="resetConfirmBar" class="hidden p-3 rounded-2xl bg-amber-50 border border-amber-200 flex items-center justify-between gap-2 text-xs">
+        <span class="text-amber-900 burmese-text font-medium">လက်ရှိ ခေါင်းစဉ်အတွက် Form ကို အသစ်ပြန်ရှင်းမလား?</span>
+        <div class="flex gap-2 shrink-0">
+          <button type="button" onclick="cancelResetConfirm()" class="px-3 py-1 rounded-lg bg-white border border-amber-300 text-amber-900 font-semibold">မလုပ်တော့</button>
+          <button type="button" onclick="confirmResetAdminForm()" class="px-3 py-1 rounded-lg bg-amber-700 text-white font-semibold">ပြန်ရှင်းမယ်</button>
+        </div>
+      </div>
+
+      <div id="generatedLinkBox" class="hidden p-4 rounded-2xl bg-emerald-50 border border-emerald-200">
+        <p class="text-xs font-bold text-emerald-900 mb-2 burmese-text">Client ဆီ ပို့ရမယ့် Link တို:</p>
+        <div class="flex gap-2">
+          <input id="shareUrlInput" type="text" readonly class="flex-1 px-3 py-2 rounded-xl bg-white border border-emerald-200 text-xs text-neutral-800 font-mono" />
+          <button type="button" onclick="copyShareUrl()" class="px-4 py-2 rounded-xl bg-emerald-700 text-white text-xs font-semibold">
+            Copy
+          </button>
+        </div>
+        <p id="genStatusBadge" class="text-[11px] text-emerald-800 mt-2 font-medium"></p>
+      </div>
+
+      <div class="p-4 rounded-2xl bg-neutral-50 border border-neutral-200 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold text-neutral-800 burmese-text">ဒီစက်မှာ ထုတ်ထားတဲ့ Link များ</span>
+          <span id="batchCountBadge" class="text-[11px] font-semibold text-neutral-500">0 links</span>
+        </div>
+        <div id="recentLinksList" class="space-y-2 text-xs text-neutral-500 burmese-text">
+          မထုတ်ရသေးပါ။
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Preview Helper Bar (admin/preview only; hidden on recipient ?id= links) -->
+  <aside id="previewHelperBar" class="fixed bottom-3 left-1/2 -translate-x-1/2 z-40 max-w-2xl w-[94%] bg-neutral-950/90 text-neutral-200 backdrop-blur-md border border-white/15 rounded-2xl px-3.5 py-2 shadow-2xl">
+    <div class="flex flex-wrap items-center justify-between gap-2 text-[11px]">
+      <div class="flex items-center gap-1.5">
+        <span class="px-2 py-0.5 rounded-full bg-white/10 text-white font-semibold tracking-wide">Preview Lab</span>
+        <button type="button" onclick="toggleStudioFromHelper()" id="helperStudioBtn" class="px-2.5 py-1 rounded-full bg-white text-neutral-950 font-semibold hover:bg-neutral-200 transition">
+          Open Admin
+        </button>
+        <button type="button" onclick="cycleQuickTheme()" class="px-2.5 py-1 rounded-full bg-white/10 hover:bg-white/20 text-white font-medium transition">
+          Cycle Theme
+        </button>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <select id="helperThemeSelect" onchange="selectHelperTheme(this.value)" aria-label="Quick Theme Preview" class="bg-neutral-900 border border-white/15 text-neutral-100 rounded-full px-2.5 py-1 text-[11px] outline-none">
+        </select>
+        <button type="button" id="helperExpireBtn" onclick="toggleSimulateExpired()" class="px-2.5 py-1 rounded-full bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 border border-amber-400/30 font-medium transition">
+          Simulate Expired
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <script>
+    // ============================================================
+    // FIREBASE SETUP: အဆင့် ၅ မှာ ရလာတဲ့ Database URL (/ မပါဘဲ) ကို ဒီမှာ ထည့်ပါ။
+    // ဥပမာ: "https://keepsake-brand-default-rtdb.asia-southeast1.firebasedatabase.app"
+    // ထည့်မထားရင် link တွေက ဖန်တီးတဲ့ browser ထဲမှာသာ အလုပ်လုပ်ပါမယ်။
+    // ============================================================
+    const FIREBASE_CONFIG = {
+      databaseURL: ""
+    };
+
+    const svgUri = (svg) => `url("data:image/svg+xml,${encodeURIComponent(svg.trim())}")`;
+
+    function makeMakeupBg(paper, grid, ink, leaf, heart) {
+      return svgUri(`
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 740" preserveAspectRatio="none">
+          <defs>
+            <pattern id="g" width="20" height="20" patternUnits="userSpaceOnUse">
+              <path d="M 20 0 L 0 0 0 20" fill="none" stroke="${grid}" stroke-width="1"/>
+            </pattern>
+          </defs>
+          <rect width="420" height="740" fill="${paper}"/>
+          <rect width="420" height="740" fill="url(#g)"/>
+          <g fill="none" stroke="${ink}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M 32 140 L 32 32 L 155 32"/>
+            <path d="M 265 32 L 388 32 L 388 140"/>
+            <path d="M 180 32 L 240 32"/>
+            <path d="M 32 200 L 32 540"/>
+            <path d="M 388 200 L 388 540"/>
+            <path d="M 32 600 L 32 708 L 155 708"/>
+            <path d="M 265 708 L 388 708 L 388 600"/>
+            <path d="M 180 708 L 240 708"/>
+          </g>
+          <g fill="${leaf}" stroke="${ink}" stroke-width="1.6">
+            <ellipse cx="72" cy="24" rx="8" ry="4" transform="rotate(-25 72 24)"/>
+            <ellipse cx="72" cy="40" rx="8" ry="4" transform="rotate(25 72 40)"/>
+            <ellipse cx="116" cy="24" rx="8" ry="4" transform="rotate(-25 116 24)"/>
+            <ellipse cx="116" cy="40" rx="8" ry="4" transform="rotate(25 116 40)"/>
+            <ellipse cx="304" cy="24" rx="8" ry="4" transform="rotate(25 304 24)"/>
+            <ellipse cx="304" cy="40" rx="8" ry="4" transform="rotate(-25 304 40)"/>
+            <ellipse cx="348" cy="24" rx="8" ry="4" transform="rotate(25 348 24)"/>
+            <ellipse cx="348" cy="40" rx="8" ry="4" transform="rotate(-25 348 40)"/>
+            <ellipse cx="72" cy="700" rx="8" ry="4" transform="rotate(-25 72 700)"/>
+            <ellipse cx="72" cy="716" rx="8" ry="4" transform="rotate(25 72 716)"/>
+            <ellipse cx="348" cy="700" rx="8" ry="4" transform="rotate(25 348 700)"/>
+            <ellipse cx="348" cy="716" rx="8" ry="4" transform="rotate(-25 348 716)"/>
+          </g>
+          <g fill="${heart}" stroke="${ink}" stroke-width="1.7" stroke-linejoin="round">
+            <path d="M210 43 C196 31,198 18,210 27 C222 18,224 31,210 43 Z"/>
+            <path d="M210 719 C196 707,198 694,210 703 C222 694,224 707,210 719 Z"/>
+            <path d="M32 275 C21 266,23 255,32 262 C41 255,43 266,32 275 Z"/>
+            <path d="M32 375 C21 366,23 355,32 362 C41 355,43 366,32 375 Z"/>
+            <path d="M32 475 C21 466,23 455,32 462 C41 455,43 466,32 475 Z"/>
+            <path d="M388 275 C377 266,379 255,388 262 C397 255,399 266,388 275 Z"/>
+            <path d="M388 375 C377 366,379 355,388 362 C397 355,399 366,388 375 Z"/>
+            <path d="M388 475 C377 466,379 455,388 462 C397 455,399 466,388 475 Z"/>
+          </g>
+        </svg>
+      `);
+    }
+
+    function makeBirthdayBg(bg, balloon, line, cakeFill, flame) {
+      return svgUri(`
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 740" preserveAspectRatio="xMidYMid slice">
+          <rect width="420" height="740" fill="${bg}"/>
+          <g opacity="0.88">
+            <ellipse cx="44" cy="76" rx="34" ry="42" fill="${balloon}"/>
+            <ellipse cx="74" cy="48" rx="32" ry="40" fill="${balloon}" opacity="0.58"/>
+            <ellipse cx="106" cy="74" rx="34" ry="42" fill="${balloon}"/>
+            <ellipse cx="34" cy="62" rx="7" ry="13" fill="#ffffff" opacity="0.32" transform="rotate(-18 34 62)"/>
+            <ellipse cx="96" cy="60" rx="7" ry="13" fill="#ffffff" opacity="0.3" transform="rotate(-18 96 60)"/>
+          </g>
+          <g fill="none" stroke="${line}" stroke-width="1.8" stroke-linecap="round">
+            <path d="M 48 118 Q 56 150 74 176"/>
+            <path d="M 74 88 Q 74 134 74 176"/>
+            <path d="M 102 116 Q 90 148 74 176"/>
+            <path d="M 60 176 Q 74 166 88 176 Q 74 186 60 176 Z"/>
+          </g>
+          <g fill="${cakeFill}" stroke="${line}" stroke-width="2" stroke-linejoin="round">
+            <rect x="318" y="484" width="7" height="44" rx="2"/>
+            <rect x="352" y="480" width="7" height="48" rx="2"/>
+            <path d="M 321 470 Q 326 477 321 482 Q 316 477 321 470 Z" fill="${flame}" stroke="${line}" stroke-width="1.4"/>
+            <path d="M 355 466 Q 360 473 355 478 Q 350 473 355 466 Z" fill="${flame}" stroke="${line}" stroke-width="1.4"/>
+            <rect x="276" y="528" width="128" height="58" rx="12"/>
+            <path d="M 276 548 Q 292 564 308 548 Q 324 564 340 548 Q 356 564 372 548 Q 388 564 404 548" fill="none"/>
+            <rect x="256" y="586" width="164" height="72" rx="14"/>
+            <path d="M 256 610 Q 276 628 296 610 Q 316 628 336 610 Q 356 628 376 610 Q 396 628 420 610" fill="none"/>
+            <path d="M 244 658 L 420 658 M 328 658 L 320 718 L 368 718 L 358 658"/>
+          </g>
+        </svg>
+      `);
+    }
+
+    function makeAnniversaryBg(bg, line, heart, subline) {
+      return svgUri(`
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 740" preserveAspectRatio="xMidYMid slice">
+          <rect width="420" height="740" fill="${bg}"/>
+          <path d="M 0 118 C 95 104, 150 118, 210 112 C 270 106, 330 124, 420 114" fill="none" stroke="${line}" stroke-width="1.8"/>
+          <path d="M 0 650 C 120 662, 300 638, 420 652" fill="none" stroke="${subline}" stroke-width="1.2" opacity="0.6"/>
+          <path d="M 210 156 C 188 138, 191 119, 210 132 C 229 119, 232 138, 210 156 Z" fill="${heart}"/>
+        </svg>
+      `);
+    }
+
+    const CATEGORIES = {
+      makeup: { label: "Apologize", tag: "Apologize", btn: "ခွင့်လွှတ်ပေးပါနော် 🤍" },
+      birthday: { label: "Birthday", tag: "Happy Birthday", btn: "ဆုတောင်းလေး သိမ်းထားမယ် 🎂" },
+      anniversary: { label: "Anniversary", tag: "Happy Anniversary", btn: "နောက်နှစ်တွေလည်း အတူတူ ❤️" }
+    };
+
+    const THEMES_15 = [
+      { id: "mk-1", category: "makeup", name: "Grid Leaf & Hearts", desc: "ဇယားစာရွက် + သစ်ရွက်စိမ်း + ပန်းရောင်အသည်း", icon: "🌿", bgColor: "#f7f8f5", bgImage: makeMakeupBg("#f7f8f5", "#e7ebe6", "#2c302c", "#b7cfa8", "#f3ced6"), from: "#5f7a58", to: "#d98296", soft: "#fdf2f5", text: "#8c3b52", border: "#efc6d1", cardBg: "rgba(255,255,255,0.92)", cardBorder: "1px solid rgba(44,48,44,0.28)", dark: false },
+      { id: "mk-2", category: "makeup", name: "Blush Notebook", desc: "ပန်းနုဇယားစာရွက် + ပန်းရင့်အသည်း", icon: "🌷", bgColor: "#fdf6f7", bgImage: makeMakeupBg("#fdf6f7", "#f3e3e6", "#3a2d32", "#c8d6bc", "#f2a7bb"), from: "#d86c88", to: "#7c9674", soft: "#fff1f5", text: "#9f3553", border: "#f5c2d0", cardBg: "rgba(255,255,255,0.93)", cardBorder: "1px solid rgba(58,45,50,0.26)", dark: false },
+      { id: "mk-3", category: "makeup", name: "Matcha Sprout", desc: "စိမ်းနုဇယားစာရွက် + အညွန့်စိမ်းဘောင်", icon: "🍃", bgColor: "#f3f7f2", bgImage: makeMakeupBg("#f3f7f2", "#e1ebe0", "#263328", "#9bc28c", "#f6c9cf"), from: "#4b7450", to: "#7ca176", soft: "#eff7ef", text: "#2f5735", border: "#c3dec1", cardBg: "rgba(255,255,255,0.93)", cardBorder: "1px solid rgba(38,51,40,0.25)", dark: false },
+      { id: "mk-4", category: "makeup", name: "Butter Paper", desc: "စက္ကူဝါနု + နွေးနွေး doodle ဘောင်", icon: "🌼", bgColor: "#fbf7ec", bgImage: makeMakeupBg("#fbf7ec", "#efe6d2", "#3b3227", "#bfd1a4", "#f4bfc4"), from: "#b67b43", to: "#d98994", soft: "#fef8ec", text: "#7f4f24", border: "#ebd4b7", cardBg: "rgba(255,253,248,0.94)", cardBorder: "1px solid rgba(59,50,39,0.25)", dark: false },
+      { id: "mk-5", category: "makeup", name: "Lavender Margin", desc: "ခရမ်းနုဇယားစာရွက် + pastel အသည်း", icon: "💜", bgColor: "#f7f5fb", bgImage: makeMakeupBg("#f7f5fb", "#e8e3f2", "#322c3d", "#b5cfb8", "#dfb8ec"), from: "#7e63a8", to: "#c484c8", soft: "#f6f1fc", text: "#5b4185", border: "#d9c8ee", cardBg: "rgba(255,255,255,0.93)", cardBorder: "1px solid rgba(50,44,61,0.25)", dark: false },
+
+      { id: "bd-1", category: "birthday", name: "Ink Balloon & Cake", desc: "Warm stone + မီးခိုးပူဖောင်း + line-art ကိတ်", icon: "🎂", bgColor: "#ecebe6", bgImage: makeBirthdayBg("#ecebe6", "#2a2927", "#232220", "#f6f4ee", "#d9a441"), from: "#262523", to: "#57534e", soft: "#f5f4f0", text: "#262523", border: "#d6d3cd", cardBg: "rgba(255,255,255,0.9)", cardBorder: "1px solid rgba(46,44,42,0.25)", dark: false },
+      { id: "bd-2", category: "birthday", name: "Warm Cream Sketch", desc: "Cream စက္ကူ + ညိုမှိုင်းကိတ်ပုံကြမ်း", icon: "🕯️", bgColor: "#f6efe4", bgImage: makeBirthdayBg("#f6efe4", "#5c4938", "#433427", "#fffaf0", "#e08e45"), from: "#6f4e37", to: "#a47148", soft: "#fbf4ea", text: "#5c3d28", border: "#e3cfb8", cardBg: "rgba(255,252,247,0.92)", cardBorder: "1px solid rgba(92,73,56,0.24)", dark: false },
+      { id: "bd-3", category: "birthday", name: "Dusty Rose Party", desc: "ပန်းမှိုင်း + ပူဖောင်း & ကိတ် sketch", icon: "🎀", bgColor: "#f4eaec", bgImage: makeBirthdayBg("#f4eaec", "#6d4550", "#462c33", "#fff8f9", "#e07a94"), from: "#8c4a5c", to: "#c27488", soft: "#fdf2f5", text: "#703445", border: "#e7c6cf", cardBg: "rgba(255,255,255,0.92)", cardBorder: "1px solid rgba(109,69,80,0.24)", dark: false },
+      { id: "bd-4", category: "birthday", name: "Sage Candle", desc: "စိမ်းမှိုင်း + ဖယောင်းတိုင်ကိတ် sketch", icon: "🎈", bgColor: "#eaefe9", bgImage: makeBirthdayBg("#eaefe9", "#465947", "#2e3d2f", "#f8fbf7", "#d99b4e"), from: "#465e48", to: "#738f74", soft: "#f2f7f1", text: "#324734", border: "#c7d8c7", cardBg: "rgba(255,255,255,0.92)", cardBorder: "1px solid rgba(70,89,71,0.24)", dark: false },
+      { id: "bd-5", category: "birthday", name: "Espresso Midnight", desc: "နက်မှိုင်း + ရွှေဖယောင်းတိုင်ကိတ်", icon: "✨", bgColor: "#1b1a18", bgImage: makeBirthdayBg("#1b1a18", "#57524b", "#d6cfc2", "#292622", "#f5c25b"), from: "#b4833e", to: "#d9a85b", soft: "#28241e", text: "#f2cf88", border: "#5e4c2e", cardBg: "rgba(27,26,24,0.9)", cardBorder: "1px solid rgba(214,207,194,0.3)", dark: true },
+
+      { id: "an-1", category: "anniversary", name: "Crimson Line & Heart", desc: "အဖြူသန့် + မျဉ်းကွေး + ကြက်သွေးအသည်း", icon: "❤️", bgColor: "#ffffff", bgImage: makeAnniversaryBg("#ffffff", "#262626", "#7f1d1d", "#9ca3af"), from: "#7f1d1d", to: "#991b1b", soft: "#fef2f2", text: "#7f1d1d", border: "#fecaca", cardBg: "rgba(255,255,255,0.95)", cardBorder: "1px solid #e5e7eb", dark: false },
+      { id: "an-2", category: "anniversary", name: "Ivory Silk", desc: "ဆင်စွယ်ရောင် + burgundy အသည်း", icon: "🤍", bgColor: "#faf7f2", bgImage: makeAnniversaryBg("#faf7f2", "#3f3832", "#881337", "#bfa993"), from: "#881337", to: "#9f1239", soft: "#fff1f2", text: "#881337", border: "#fecdd3", cardBg: "rgba(255,253,250,0.95)", cardBorder: "1px solid #e8dfd3", dark: false },
+      { id: "an-3", category: "anniversary", name: "Champagne Ribbon", desc: "Champagne နု + ကြေးညိုမျဉ်းကွေး", icon: "🥂", bgColor: "#f7f3eb", bgImage: makeAnniversaryBg("#f7f3eb", "#6e5a44", "#9a3412", "#c8b398"), from: "#855834", to: "#b07d4f", soft: "#fcf8f2", text: "#6e4626", border: "#e6d5bf", cardBg: "rgba(255,253,249,0.95)", cardBorder: "1px solid #e5d8c5", dark: false },
+      { id: "an-4", category: "anniversary", name: "Rose Quartz", desc: "ပန်းဖြူနု + နှင်းဆီရင့်အသည်း", icon: "🌹", bgColor: "#fdf8f9", bgImage: makeAnniversaryBg("#fdf8f9", "#4a3b40", "#9d174d", "#d8b4c2"), from: "#9d174d", to: "#be185d", soft: "#fdf2f8", text: "#831843", border: "#fbcfe8", cardBg: "rgba(255,255,255,0.95)", cardBorder: "1px solid #f3dce4", dark: false },
+      { id: "an-5", category: "anniversary", name: "Velvet Noir", desc: "အနက်ကတ္တီပါ + ငွေမျဉ်း & ပတ္တမြားအသည်း", icon: "🍷", bgColor: "#141316", bgImage: makeAnniversaryBg("#141316", "#d4d4d8", "#b91c1c", "#52525b"), from: "#991b1b", to: "#be123c", soft: "#26171b", text: "#fda4af", border: "#7f1d1d", cardBg: "rgba(22,20,25,0.92)", cardBorder: "1px solid rgba(255,255,255,0.18)", dark: true }
+    ];
+
+    const CATEGORY_DEFAULTS = {
+      makeup: {
+        themeId: "mk-1",
+        nickname: "ငယ်လေး အတွက်...",
+        sender: "မင်းရဲ့ ကိုယ်",
+        intro: "ကိုယ့်အမှားအတွက် တကယ်တောင်းပန်ချင်လို့ မေးခွန်းလေး နည်းနည်းမေးချင်တယ်။",
+        heading: "ကိုယ် တကယ်တောင်းပန်ပါတယ်နော်",
+        letter: "စကားလုံးတွေထက် ပိုသေချာအောင် ဒီစာလေး ရေးထားတယ်။ စိတ်ထဲ နည်းနည်းလေးပဲဖြစ်ဖြစ် ပေါ့သွားရင် ကျေနပ်ပြီ။",
+        questions: [
+          {
+            q: "ကိုယ့်ကို နည်းနည်းလောက် ပြန်နားထောင်ပေးမလား?",
+            options: [
+              { text: "နားထောင်ပေးမယ် 🤍", feedback: "အချိန်ပေးလို့ ကျေးဇူးအများကြီးတင်တယ်။" },
+              { text: "မနားထောင်ဘူး 😤", feedback: "", dodge: true }
+            ]
+          }
+        ]
+      },
+      birthday: {
+        themeId: "bd-1",
+        nickname: "Happy Birthday ငယ်လေး",
+        sender: "မင်းရဲ့ ကိုယ်",
+        intro: "မွေးနေ့အတွက် မေးခွန်းသေးသေးလေး ဖြေပြီးမှ စာဖတ်ကြည့်နော်။",
+        heading: "ပျော်ရွှင်စရာ မွေးနေ့လေး ဖြစ်ပါစေ",
+        letter: "ဒီနှစ်ကစပြီး စိတ်ချမ်းသာခြင်းတွေပဲ ကြုံရပါစေ။ မွေးနေ့တိုင်း အတူရှိချင်တယ်။",
+        questions: [
+          {
+            q: "ဒီနေ့ မွေးနေ့ဆုတောင်း ဘာအရင်တောင်းမလဲ?",
+            options: [
+              { text: "အမြဲ ပျော်နေရဖို့ 🎂", feedback: "အဲ့ဒီအပျော်ထဲ ကိုယ်ပါ အမြဲပါမယ်!" },
+              { text: "မပြောပြဘူး 🙈", feedback: "", dodge: true }
+            ]
+          }
+        ]
+      },
+      anniversary: {
+        themeId: "an-1",
+        nickname: "Happy Anniversary",
+        sender: "မင်းရဲ့ ကိုယ်",
+        intro: "အတူဖြတ်သန်းခဲ့တဲ့ နေ့ရက်တွေအတွက် အမှတ်တရ စာလေးတစ်စောင်။",
+        heading: "အတူရှိခဲ့သမျှ ကျေးဇူးပါ",
+        letter: "အခက်အခဲတွေကြားမှာတောင် လက်မလွှတ်ဘဲ အတူရှိပေးလို့ ကျေးဇူးတင်တယ်။ နောက်နှစ်တွေလည်း အတူဆက်သွားမယ်။",
+        questions: [
+          {
+            q: "နောက်နှစ် Anniversary လည်း အတူဖြတ်သန်းမယ် မလား?",
+            options: [
+              { text: "သေချာတာပေါ့ ❤️", feedback: "အဲ့ဒီအဖြေလေးကိုပဲ စောင့်နေတာ။" },
+              { text: "စဉ်းစားဦးမယ် 🤭", feedback: "", dodge: true }
+            ]
+          }
+        ]
+      }
+    };
+
+    const LOCAL_DB_KEY = "keepsake_gifts_v1";
+    const BRAND_URL_KEY = "keepsake_brand_base_url_v1";
+    const SEVENTY_TWO_HOURS_MS = 72 * 60 * 60 * 1000;
+
+    function createPreset(category = "makeup") {
+      const base = CATEGORY_DEFAULTS[category] || CATEGORY_DEFAULTS.makeup;
+      return {
+        category,
+        themeId: base.themeId,
+        nickname: base.nickname,
+        sender: base.sender,
+        intro: base.intro,
+        heading: base.heading,
+        letter: base.letter,
+        mediaType: "image",
+        mediaUrl: "",
+        createdAt: Date.now(),
+        questions: JSON.parse(JSON.stringify(base.questions))
+      };
+    }
+
+    let appData = createPreset("makeup");
+    let activeAdminCategory = "makeup";
+    let studioVisible = false;
+    let simulateExpired = false;
+    let currentQIndex = 0;
+    let countdownInterval = null;
+    let toastTimer = null;
+
+    function showToast(msg) {
+      const el = document.getElementById("statusToast");
+      document.getElementById("statusToastText").textContent = msg;
+      el.classList.remove("hidden");
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add("hidden"), 2800);
+    }
+
+    function hideToast() {
+      document.getElementById("statusToast").classList.add("hidden");
+    }
+
+    function hasFirebase() {
+      return Boolean((FIREBASE_CONFIG.databaseURL || "").trim());
+    }
+
+    function dbBase() {
+      return FIREBASE_CONFIG.databaseURL.trim().replace(/\/+$/, "");
+    }
+
+    function randomShortId(len = 6) {
+      const chars = "abcdefghijkmnpqrstuvwxyz23456789";
+      let out = "";
+      for (let i = 0; i < len; i++) {
+        out += chars[Math.floor(Math.random() * chars.length)];
+      }
+      return out;
+    }
+
+    function readLocalMap() {
+      try {
+        return JSON.parse(localStorage.getItem(LOCAL_DB_KEY) || "{}");
+      } catch {
+        return {};
+      }
+    }
+
+    function writeLocalMap(map) {
+      try {
+        localStorage.setItem(LOCAL_DB_KEY, JSON.stringify(map));
+      } catch {
+        // Ignore storage quota errors in restricted preview frames
+      }
+    }
+
+    async function saveGiftRecord(id, payload) {
+      if (hasFirebase()) {
+        const res = await fetch(`${dbBase()}/gifts/${encodeURIComponent(id)}.json`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        if (!res.ok) throw new Error(`Firebase write failed (${res.status}) — Rules / URL ပြန်စစ်ပါ။`);
+      }
+      const map = readLocalMap();
+      map[id] = payload;
+      writeLocalMap(map);
+    }
+
+    async function loadGiftRecord(id) {
+      if (hasFirebase()) {
+        try {
+          const res = await fetch(`${dbBase()}/gifts/${encodeURIComponent(id)}.json`);
+          if (res.ok) {
+            const remote = await res.json();
+            if (remote) return remote;
+          }
+        } catch {
+          // Fall back to local map if network is unavailable
+        }
+      }
+      const map = readLocalMap();
+      return map[id] || null;
+    }
+
+    function getTheme(themeId) {
+      return THEMES_15.find(t => t.id === themeId) || THEMES_15[0];
+    }
+
+    function populateHelperThemeSelect() {
+      const select = document.getElementById("helperThemeSelect");
+      if (!select) return;
+      select.innerHTML = THEMES_15.map(t => {
+        const catLabel = CATEGORIES[t.category]?.label || t.category;
+        return `<option value="${escapeAttr(t.id)}">${t.icon} ${catLabel}: ${escapeAttr(t.name)}</option>`;
+      }).join("");
+      select.value = appData.themeId;
+    }
+
+    function applyTheme(themeId) {
+      const t = getTheme(themeId);
+      const cat = CATEGORIES[t.category] || CATEGORIES.makeup;
+      const root = document.documentElement.style;
+
+      root.setProperty("--page-bg-color", t.bgColor);
+      root.setProperty("--page-bg-image", t.bgImage);
+      root.setProperty("--page-bg-size", t.category === "makeup" ? "100% 100%" : "cover");
+      root.setProperty("--accent-from", t.from);
+      root.setProperty("--accent-to", t.to);
+      root.setProperty("--accent-soft", t.soft);
+      root.setProperty("--accent-text", t.text);
+      root.setProperty("--accent-border", t.border);
+      root.setProperty("--card-bg", t.cardBg);
+      root.setProperty("--card-border", t.cardBorder);
+      root.setProperty("--card-ink", t.dark ? "#f8fafc" : "#1b1f1c");
+      root.setProperty("--card-muted", t.dark ? "#cbd5e1" : "#566059");
+      root.setProperty("--letter-bg", t.dark ? "#161518" : "#ffffff");
+      root.setProperty("--letter-ink", t.dark ? "#e2e8f0" : "#262c28");
+      root.setProperty("--heading-style", t.category === "anniversary" ? "italic" : "normal");
+
+      document.getElementById("themeIconDisplay").textContent = t.icon;
+      document.getElementById("heroEmojiBox").textContent = t.icon;
+      document.getElementById("occasionPill").textContent = cat.label;
+      document.getElementById("revealTag").textContent = cat.tag;
+      document.getElementById("finalActionBtn").textContent = cat.btn;
+      document.getElementById("adminNavLabel").textContent = `${cat.label} / ${t.name}`;
+
+      const helperSelect = document.getElementById("helperThemeSelect");
+      if (helperSelect) helperSelect.value = t.id;
+
+      const descEl = document.getElementById("themePreviewDesc");
+      if (descEl) descEl.textContent = `${cat.label} • ${t.name} — ${t.desc}`;
+    }
+
+    function selectHelperTheme(themeId) {
+      const t = getTheme(themeId);
+      appData.themeId = t.id;
+      appData.category = t.category;
+      activeAdminCategory = t.category;
+      applyTheme(t.id);
+      if (studioVisible && !document.getElementById("adminContainer").classList.contains("hidden")) {
+        renderAdminThemePicker();
+      }
+    }
+
+    function cycleQuickTheme() {
+      const idx = THEMES_15.findIndex(t => t.id === appData.themeId);
+      const next = THEMES_15[(idx + 1) % THEMES_15.length];
+      selectHelperTheme(next.id);
+      showToast(`${next.icon} ${CATEGORIES[next.category].label} — ${next.name}`);
+    }
+
+    function toggleSimulateExpired() {
+      simulateExpired = !simulateExpired;
+      const btn = document.getElementById("helperExpireBtn");
+      if (btn) {
+        btn.textContent = simulateExpired ? "Restore 72h" : "Simulate Expired";
+        btn.className = simulateExpired
+          ? "px-2.5 py-1 rounded-full bg-emerald-500/25 hover:bg-emerald-500/35 text-emerald-200 border border-emerald-400/40 font-semibold transition"
+          : "px-2.5 py-1 rounded-full bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 border border-amber-400/30 font-medium transition";
+      }
+      initRecipientView();
+      showToast(simulateExpired ? "Expired state simulated." : "Active 72h timer restored.");
+    }
+
+    function toggleStudioFromHelper() {
+      const adminVisible = studioVisible && !document.getElementById("adminContainer").classList.contains("hidden");
+      if (adminVisible) {
+        switchMode("recipient");
+      } else {
+        studioVisible = true;
+        document.getElementById("adminNavBar").classList.remove("hidden");
+        switchMode("admin");
+      }
+      syncHelperStudioButton();
+    }
+
+    function syncHelperStudioButton() {
+      const btn = document.getElementById("helperStudioBtn");
+      if (!btn) return;
+      const adminVisible = studioVisible && !document.getElementById("adminContainer").classList.contains("hidden");
+      btn.textContent = adminVisible ? "Back to Recipient" : "Open Admin";
+    }
+
+    function renderAdminThemePicker() {
+      const tabs = document.getElementById("categoryTabs");
+      tabs.innerHTML = Object.entries(CATEGORIES).map(([key, cfg]) => {
+        const active = key === activeAdminCategory;
+        return `<button type="button" onclick="selectAdminCategory('${key}')" class="py-2 px-3 rounded-xl text-xs font-semibold burmese-text ${active ? "bg-neutral-900 text-white" : "bg-white border border-neutral-200 text-neutral-700"}">${cfg.label} (5)</button>`;
+      }).join("");
+
+      const grid = document.getElementById("themeCardsGrid");
+      const items = THEMES_15.filter(t => t.category === activeAdminCategory);
+      grid.innerHTML = items.map(t => {
+        const active = t.id === appData.themeId;
+        return `
+          <button type="button" onclick="selectAdminTheme('${t.id}')" class="p-2.5 rounded-xl border text-left transition-all ${active ? "border-neutral-900 ring-2 ring-neutral-900/20 bg-white" : "border-neutral-200 bg-white/80 hover:bg-white"}">
+            <div class="h-8 rounded-lg mb-1.5 border border-black/10" style="background-color:${t.bgColor}; background-image:${t.bgImage}; background-size:cover;"></div>
+            <div class="text-[11px] font-semibold text-neutral-800 truncate">${t.icon} ${t.name}</div>
+          </button>
+        `;
+      }).join("");
+    }
+
+    function selectAdminCategory(category) {
+      activeAdminCategory = category;
+      const first = THEMES_15.find(t => t.category === category);
+      appData.category = category;
+      if (first) appData.themeId = first.id;
+      applyTheme(appData.themeId);
+      renderAdminThemePicker();
+    }
+
+    function selectAdminTheme(themeId) {
+      const t = getTheme(themeId);
+      appData.category = t.category;
+      appData.themeId = t.id;
+      activeAdminCategory = t.category;
+      applyTheme(t.id);
+      renderAdminThemePicker();
+    }
+
+    function escapeAttr(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/"/g, "&quot;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+    }
+
+    function parseYouTube(url) {
+      if (!url) return { id: "", start: 0 };
+      const idMatch = url.match(/(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/);
+      if (!idMatch) return { id: "", start: 0 };
+      const tMatch = url.match(/[?&](?:t|start)=(\d+)/);
+      return { id: idMatch[1], start: tMatch ? Number(tMatch[1]) : 0 };
+    }
+
+    function switchMode(mode) {
+      const rCont = document.getElementById("recipientContainer");
+      const aCont = document.getElementById("adminContainer");
+      const btnR = document.getElementById("btnRecipientView");
+      const btnA = document.getElementById("btnAdminView");
+
+      if (mode === "recipient") {
+        rCont.classList.remove("hidden");
+        aCont.classList.add("hidden");
+        if (btnR && btnA) {
+          btnR.className = "px-3.5 py-1 rounded-full text-xs font-semibold bg-white text-neutral-950 transition";
+          btnA.className = "px-3.5 py-1 rounded-full text-xs font-semibold text-neutral-300 hover:text-white transition";
+        }
+        applyTheme(appData.themeId);
+        initRecipientView();
+      } else {
+        clearInterval(countdownInterval);
+        aCont.classList.remove("hidden");
+        rCont.classList.add("hidden");
+        if (btnR && btnA) {
+          btnA.className = "px-3.5 py-1 rounded-full text-xs font-semibold bg-white text-neutral-950 transition";
+          btnR.className = "px-3.5 py-1 rounded-full text-xs font-semibold text-neutral-300 hover:text-white transition";
+        }
+        renderAdminThemePicker();
+        populateAdminForm();
+        renderRecentLinks();
+      }
+      syncHelperStudioButton();
+    }
+
+    function initRecipientView() {
+      clearInterval(countdownInterval);
+      document.getElementById("loadingScreen").classList.add("hidden");
+      document.getElementById("notFoundScreen").classList.add("hidden");
+
+      const expiryTime = (appData.createdAt || Date.now()) + SEVENTY_TWO_HOURS_MS;
+      const isExpired = simulateExpired || (Date.now() > expiryTime);
+
+      document.getElementById("timerBanner").classList.toggle("hidden", isExpired);
+      document.getElementById("expiredScreen").classList.toggle("hidden", !isExpired);
+      document.getElementById("welcomeScreen").classList.toggle("hidden", isExpired);
+      document.getElementById("quizScreen").classList.add("hidden");
+      document.getElementById("revealScreen").classList.add("hidden");
+      if (isExpired) return;
+
+      document.getElementById("displayNickname").textContent = appData.nickname;
+      document.getElementById("displayIntro").textContent = appData.intro;
+
+      function updateTimer() {
+        const diff = expiryTime - Date.now();
+        if (diff <= 0) {
+          clearInterval(countdownInterval);
+          initRecipientView();
+          return;
+        }
+        const hrs = Math.floor(diff / (1000 * 60 * 60));
+        const mins = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+        const secs = Math.floor((diff % (1000 * 60)) / 1000);
+        document.getElementById("countdownText").textContent =
+          `${String(hrs).padStart(2, "0")}:${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+      }
+      updateTimer();
+      countdownInterval = setInterval(updateTimer, 1000);
+    }
+
+    function startQuiz() {
+      currentQIndex = 0;
+      document.getElementById("welcomeScreen").classList.add("hidden");
+      document.getElementById("quizScreen").classList.remove("hidden");
+      renderQuestion();
+    }
+
+    function renderQuestion() {
+      const total = appData.questions.length;
+      const qObj = appData.questions[currentQIndex];
+
+      document.getElementById("questionCounter").textContent =
+        `Note ${String(currentQIndex + 1).padStart(2, "0")} / ${String(total).padStart(2, "0")}`;
+      const pct = Math.round(((currentQIndex + 1) / total) * 100);
+      document.getElementById("progressPercent").textContent = `${pct}%`;
+      document.getElementById("progressBar").style.width = `${pct}%`;
+
+      document.getElementById("questionText").textContent = qObj.q;
+      document.getElementById("feedbackBox").classList.add("hidden");
+
+      const container = document.getElementById("optionsContainer");
+      container.innerHTML = "";
+
+      qObj.options.forEach((opt) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "w-full text-left px-4 py-3.5 rounded-2xl bg-white hover:bg-neutral-50 border border-neutral-200 text-sm font-medium text-neutral-800 shadow-sm burmese-text";
+        btn.textContent = opt.text;
+
+        if (opt.dodge) {
+          const dodgeHandler = (e) => {
+            e.preventDefault();
+            const randX = Math.floor(Math.random() * 140) - 70;
+            const randY = Math.floor(Math.random() * 80) - 40;
+            btn.style.transform = `translate(${randX}px, ${randY}px)`;
+            btn.style.transition = "transform 0.2s ease-out";
+          };
+          btn.addEventListener("mouseover", dodgeHandler);
+          btn.addEventListener("touchstart", dodgeHandler, { passive: true });
+        } else {
+          btn.onclick = () => {
+            document.getElementById("feedbackText").textContent = opt.feedback || "🤍";
+            document.getElementById("feedbackBox").classList.remove("hidden");
+            document.getElementById("nextQuestionBtn").textContent =
+              currentQIndex === total - 1 ? "စာဖတ်ကြည့်မယ်" : "နောက်မေးခွန်း →";
+          };
+        }
+        container.appendChild(btn);
+      });
+    }
+
+    function nextQuestion() {
+      if (currentQIndex < appData.questions.length - 1) {
+        currentQIndex++;
+        renderQuestion();
+      } else {
+        showReveal();
+      }
+    }
+
+    function showReveal() {
+      document.getElementById("quizScreen").classList.add("hidden");
+      document.getElementById("revealScreen").classList.remove("hidden");
+      document.getElementById("revealHeading").textContent = appData.heading;
+      document.getElementById("displayLetter").textContent = appData.letter;
+      document.getElementById("displaySender").textContent = appData.sender;
+
+      const mediaWrapper = document.getElementById("mediaWrapper");
+      mediaWrapper.innerHTML = "";
+      const rawUrl = (appData.mediaUrl || "").trim();
+      const yt = parseYouTube(rawUrl);
+
+      mediaWrapper.classList.toggle("hidden", !rawUrl);
+      if (!rawUrl) {
+        triggerConfetti();
+        return;
+      }
+
+      if (yt.id) {
+        const startParam = yt.start > 0 ? `&start=${yt.start}` : "";
+        mediaWrapper.innerHTML = `
+          <div class="aspect-video w-full">
+            <iframe
+              src="https://www.youtube.com/embed/${escapeAttr(yt.id)}?rel=0${startParam}"
+              title="Memory Video"
+              class="w-full h-full border-0"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+              allowfullscreen
+            ></iframe>
+          </div>
+        `;
+      } else if (appData.mediaType === "video") {
+        mediaWrapper.innerHTML = `<video src="${escapeAttr(rawUrl)}" controls playsinline class="w-full max-h-72 object-cover"></video>`;
+      } else {
+        mediaWrapper.innerHTML = `<img src="${escapeAttr(rawUrl)}" alt="Memory" class="w-full max-h-72 object-cover" />`;
+      }
+
+      triggerConfetti();
+    }
+
+    function triggerConfetti() {
+      if (typeof confetti === "function") {
+        confetti({ particleCount: 55, spread: 58, origin: { y: 0.6 } });
+      }
+    }
+
+    function populateAdminForm() {
+      try {
+        document.getElementById("inputBaseUrl").value = localStorage.getItem(BRAND_URL_KEY) || "";
+      } catch {
+        document.getElementById("inputBaseUrl").value = "";
+      }
+      document.getElementById("inputNickname").value = appData.nickname;
+      document.getElementById("inputSender").value = appData.sender;
+      document.getElementById("inputIntro").value = appData.intro;
+      document.getElementById("inputHeading").value = appData.heading;
+      document.getElementById("inputLetter").value = appData.letter;
+      document.getElementById("inputMediaUrl").value = appData.mediaUrl || "";
+      document.getElementsByName("mediaType").forEach(r => { r.checked = (r.value === appData.mediaType); });
+      renderAdminQuestions();
+    }
+
+    function renderAdminQuestions() {
+      const list = document.getElementById("adminQuestionsList");
+      list.innerHTML = "";
+      appData.questions.forEach((qItem, idx) => {
+        const card = document.createElement("div");
+        card.className = "p-3.5 rounded-xl bg-white border border-neutral-200 space-y-2.5";
+        card.innerHTML = `
+          <div class="flex justify-between items-center">
+            <span class="text-xs font-bold text-neutral-700">မေးခွန်း #${idx + 1}</span>
+            ${appData.questions.length > 1 ? `<button type="button" onclick="removeQuestion(${idx})" class="text-xs text-neutral-400 hover:text-rose-600">ဖျက်မည်</button>` : ""}
+          </div>
+          <input type="text" value="${escapeAttr(qItem.q)}" oninput="appData.questions[${idx}].q = this.value" class="w-full px-3 py-2 rounded-lg border border-neutral-200 text-xs burmese-text" />
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <div class="p-2 rounded-lg bg-emerald-50/50 border border-emerald-100 space-y-1.5">
+              <input type="text" value="${escapeAttr(qItem.options[0].text)}" oninput="appData.questions[${idx}].options[0].text = this.value" class="w-full px-2.5 py-1.5 rounded border border-neutral-200 text-xs burmese-text" />
+              <input type="text" value="${escapeAttr(qItem.options[0].feedback)}" oninput="appData.questions[${idx}].options[0].feedback = this.value" placeholder="ပြန်ပြောမယ့် စာသား" class="w-full px-2.5 py-1.5 rounded border border-neutral-200 text-xs burmese-text" />
+            </div>
+            <div class="p-2 rounded-lg bg-rose-50/50 border border-rose-100 space-y-1.5">
+              <input type="text" value="${escapeAttr(qItem.options[1].text)}" oninput="appData.questions[${idx}].options[1].text = this.value" class="w-full px-2.5 py-1.5 rounded border border-neutral-200 text-xs burmese-text" />
+              <label class="flex items-center gap-1.5 text-[11px] text-neutral-600">
+                <input type="checkbox" ${qItem.options[1].dodge ? "checked" : ""} onchange="appData.questions[${idx}].options[1].dodge = this.checked" />
+                ရှောင်ပြေးမည်
+              </label>
+            </div>
+          </div>
+        `;
+        list.appendChild(card);
+      });
+    }
+
+    function addQuestionBlock() {
+      appData.questions.push({
+        q: "မေးခွန်းအသစ်...",
+        options: [
+          { text: "ဟုတ်ကဲ့ 🤍", feedback: "ကျေးဇူးတင်ပါတယ်။" },
+          { text: "မဟုတ်ဘူး 😤", feedback: "", dodge: true }
+        ]
+      });
+      renderAdminQuestions();
+    }
+
+    function removeQuestion(idx) {
+      appData.questions.splice(idx, 1);
+      renderAdminQuestions();
+    }
+
+    function handleResetClick() {
+      document.getElementById("resetConfirmBar").classList.remove("hidden");
+    }
+
+    function cancelResetConfirm() {
+      document.getElementById("resetConfirmBar").classList.add("hidden");
+    }
+
+    function confirmResetAdminForm() {
+      document.getElementById("resetConfirmBar").classList.add("hidden");
+      const keepTheme = appData.themeId;
+      appData = createPreset(activeAdminCategory);
+      appData.themeId = keepTheme;
+      currentQIndex = 0;
+      applyTheme(appData.themeId);
+      renderAdminThemePicker();
+      populateAdminForm();
+      document.getElementById("shareUrlInput").value = "";
+      document.getElementById("generatedLinkBox").classList.add("hidden");
+      document.getElementById("genStatusBadge").textContent = "";
+      showToast("Form reset to clean default.");
+    }
+
+    function buildShortUrl(id) {
+      let storedBase = "";
+      try {
+        storedBase = localStorage.getItem(BRAND_URL_KEY) || "";
+      } catch {
+        storedBase = "";
+      }
+      const customBase = (document.getElementById("inputBaseUrl")?.value || storedBase || "").trim();
+      const origin = (window.location.origin && window.location.origin !== "null") ? window.location.origin : "https://brand-studio.github.io";
+      const pathname = window.location.pathname || "/keepsake/";
+      const fallbackBase = `${origin}${pathname}`;
+      const base = (customBase || fallbackBase).replace(/\/+$/, "");
+      return `${base}/?id=${encodeURIComponent(id)}`;
+    }
+
+    function copyTextSafe(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).catch(() => {});
+      }
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand("copy");
+      } catch {
+        // Ignore if blocked
+      }
+      document.body.removeChild(ta);
+    }
+
+    function renderRecentLinks() {
+      const map = readLocalMap();
+      const entries = Object.entries(map).sort((a, b) => (b[1].createdAt || 0) - (a[1].createdAt || 0));
+      document.getElementById("batchCountBadge").textContent = `${entries.length} links`;
+      const list = document.getElementById("recentLinksList");
+      if (!entries.length) {
+        list.innerHTML = "မထုတ်ရသေးပါ။";
+        return;
+      }
+      list.innerHTML = entries.slice(0, 12).map(([id, item]) => {
+        const t = getTheme(item.themeId);
+        const url = buildShortUrl(id);
+        return `
+          <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-white border border-neutral-200">
+            <div class="min-w-0">
+              <div class="font-semibold text-neutral-800 truncate">${escapeAttr(item.nickname)} • ${t.icon} ${t.name}</div>
+              <div class="font-mono text-[11px] text-neutral-500 truncate">${escapeAttr(url)}</div>
+            </div>
+            <button type="button" data-copy-url="${escapeAttr(url)}" onclick="copyFromAttr(this)" class="shrink-0 px-2.5 py-1 rounded-lg bg-neutral-900 text-white text-[11px] font-semibold">
+              Copy
+            </button>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function copyFromAttr(el) {
+      const url = el.getAttribute("data-copy-url") || "";
+      copyTextSafe(url);
+      showToast("Copied link to clipboard.");
+    }
+
+    async function generateShareLink() {
+      const btn = document.getElementById("generateBtn");
+      btn.disabled = true;
+      btn.textContent = "Saving...";
+
+      try {
+        const customBase = document.getElementById("inputBaseUrl").value.trim();
+        try {
+          if (customBase) localStorage.setItem(BRAND_URL_KEY, customBase);
+          else localStorage.removeItem(BRAND_URL_KEY);
+        } catch {
+          // Ignore storage restrictions
+        }
+
+        const theme = getTheme(appData.themeId);
+        appData.themeId = theme.id;
+        appData.category = theme.category;
+        appData.nickname = document.getElementById("inputNickname").value;
+        appData.sender = document.getElementById("inputSender").value;
+        appData.intro = document.getElementById("inputIntro").value;
+        appData.heading = document.getElementById("inputHeading").value;
+        appData.letter = document.getElementById("inputLetter").value;
+        appData.mediaUrl = document.getElementById("inputMediaUrl").value.trim();
+        document.getElementsByName("mediaType").forEach(r => { if (r.checked) appData.mediaType = r.value; });
+        appData.createdAt = Date.now();
+
+        const id = randomShortId(6);
+        await saveGiftRecord(id, appData);
+
+        const shortUrl = buildShortUrl(id);
+        document.getElementById("shareUrlInput").value = shortUrl;
+        document.getElementById("generatedLinkBox").classList.remove("hidden");
+        document.getElementById("genStatusBadge").textContent =
+          `ID: ${id} • ${CATEGORIES[theme.category].label} / ${theme.name} • ${hasFirebase() ? "Firebase Live" : "Local Demo (Firebase URL ထည့်မှ တခြားဖုန်းပွင့်မယ်)"}`;
+        renderRecentLinks();
+        showToast(`Generated short link (?id=${id})`);
+      } catch (err) {
+        showToast(err.message || "Save မအောင်မြင်ပါ။ Firebase Rules / URL ပြန်စစ်ပါ။");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Save & Generate Short 72h Link";
+      }
+    }
+
+    function copyShareUrl() {
+      const input = document.getElementById("shareUrlInput");
+      input.select();
+      input.setSelectionRange(0, 99999);
+      copyTextSafe(input.value);
+      showToast("Short 72-Hour Link ကို Copy ကူးပြီးပါပြီ!");
+    }
+
+    async function bootstrap() {
+      populateHelperThemeSelect();
+
+      const badge = document.getElementById("storageModeBadge");
+      if (hasFirebase()) {
+        badge.textContent = "Firebase Realtime DB Live";
+        badge.className = "px-3 py-1 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200";
+      }
+
+      const params = new URLSearchParams(window.location.search);
+      const isAdmin = params.get("admin") === "1";
+      const giftId = params.get("id");
+
+      // လက်ခံသူ link ဖွင့်တဲ့အခါ Preview Lab bar ကို ဖျောက်ထားမယ်
+      if (giftId) {
+        document.getElementById("previewHelperBar").classList.add("hidden");
+        document.getElementById("welcomeScreen").classList.add("hidden");
+        document.getElementById("loadingScreen").classList.remove("hidden");
+        const found = await loadGiftRecord(giftId);
+        document.getElementById("loadingScreen").classList.add("hidden");
+
+        if (!found) {
+          applyTheme(appData.themeId);
+          document.getElementById("timerBanner").classList.add("hidden");
+          document.getElementById("notFoundScreen").classList.remove("hidden");
+          return;
+        }
+        appData = { ...createPreset(found.category || "makeup"), ...found };
+      }
+
+      const theme = getTheme(appData.themeId);
+      appData.themeId = theme.id;
+      appData.category = theme.category;
+      activeAdminCategory = theme.category;
+      applyTheme(theme.id);
+
+      if (isAdmin) {
+        studioVisible = true;
+        document.getElementById("adminNavBar").classList.remove("hidden");
+        switchMode("admin");
+      } else {
+        switchMode("recipient");
+      }
+    }
+
+    bootstrap();
+  </script>
+</body>
+</html>

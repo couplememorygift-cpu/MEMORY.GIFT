@@ -95,29 +95,57 @@
     .gift-shake { animation: giftshake 0.45s ease-in-out; }
     #giftBoxWrap.open #giftLid { transform: translate(12px, -48px) rotate(26deg); }
     #giftBoxWrap.open svg { filter: drop-shadow(0 0 14px rgba(255, 214, 120, 0.9)); }
+
+    /* ===== Studio (admin) — monochrome app-style UI ===== */
+    body.admin-mode { background-image: none !important; background-color: #e6e6e9 !important; color: #1c1c1c; }
+    .studio-sheet { background: #ffffff; color: #1c1c1c; max-width: 28rem; margin: 0 auto; min-height: 100vh; padding: 18px 18px 120px; position: relative; }
+    @media (min-width: 640px) { .studio-sheet { margin: 24px auto; min-height: calc(100vh - 48px); border-radius: 40px; box-shadow: 0 40px 90px -40px rgba(0,0,0,0.45); } }
+    .studio-solo { background: #ffffff; color: #1c1c1c; border-radius: 36px; padding: 30px 22px 26px; box-shadow: 0 40px 90px -40px rgba(0,0,0,0.45); }
+    .ic { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .st-circle { width: 42px; height: 42px; border-radius: 999px; background: #1c1c1c; color: #fff; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; font-weight: 700; }
+    .st-circle.light { background: #e4e4e7; color: #1c1c1c; }
+    .st-card { background: #f2f2f4; border-radius: 22px; padding: 16px; }
+    .st-hero { background: #a3a3a8; color: #ffffff; border-radius: 24px; padding: 16px; display: flex; align-items: center; gap: 12px; }
+    .hero-swatch { width: 56px; height: 56px; border-radius: 18px; background-size: cover; background-position: center; border: 2px solid rgba(255,255,255,0.75); flex-shrink: 0; }
+    .st-input { width: 100%; background: #ffffff; border: 1.5px solid #1c1c1c; border-radius: 14px; padding: 10px 14px; font-size: 14px; color: #1c1c1c; outline: none; font-family: 'Plus Jakarta Sans', 'Noto Sans Myanmar', sans-serif; line-height: 1.7; }
+    .st-input:focus { box-shadow: 0 0 0 3px rgba(28,28,28,0.12); }
+    .st-input::placeholder { color: #8e8e93; }
+    textarea.st-input { resize: vertical; }
+    .st-label { display: block; font-size: 11px; font-weight: 700; color: #6c6c72; margin-bottom: 5px; letter-spacing: 0.02em; }
+    .st-h { font-size: 15px; font-weight: 700; color: #1c1c1c; }
+    .st-sub { color: #77777d; }
+    .st-btn { border-radius: 999px; padding: 13px 18px; font-weight: 700; font-size: 13px; text-align: center; transition: transform 0.1s ease, opacity 0.15s ease; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+    .st-btn:active { transform: scale(0.98); }
+    .st-btn:disabled { opacity: 0.55; }
+    .st-btn.dark { background: #1c1c1c; color: #ffffff; }
+    .st-btn.gray { background: #dedee2; color: #1c1c1c; }
+    .st-badge { display: inline-block; padding: 5px 12px; border-radius: 999px; font-size: 11px; font-weight: 700; background: #e4e4e7; color: #55555a; }
+    .st-badge.ok { background: #1c1c1c; color: #ffffff; }
+    .seg { display: flex; background: #dedee2; border-radius: 999px; padding: 4px; gap: 2px; }
+    .seg > label, .seg > button { flex: 1; position: relative; cursor: pointer; display: block; }
+    .seg input { position: absolute; opacity: 0; pointer-events: none; }
+    .seg span, .seg > button { display: block; width: 100%; text-align: center; padding: 9px 6px; border-radius: 999px; font-size: 12px; font-weight: 700; color: #4a4a50; }
+    .seg input:checked + span, .seg > button.on { background: #1c1c1c; color: #ffffff; }
+    .theme-tile { background: #f2f2f4; border-radius: 20px; padding: 10px; text-align: left; border: 2px solid transparent; transition: border-color 0.15s ease; }
+    .theme-tile.on { border-color: #1c1c1c; background: #ffffff; }
+    .theme-swatch { display: block; height: 72px; border-radius: 14px; background-size: cover; background-position: center; border: 1px solid rgba(0,0,0,0.1); margin-bottom: 8px; }
+    .theme-name { display: block; font-size: 11.5px; font-weight: 700; color: #1c1c1c; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .opt-row { background: #ffffff; border-radius: 16px; padding: 10px; border: 1.5px solid #d6d6da; }
+    .opt-row.dodge { border-style: dashed; border-color: #8e8e93; }
+    .opt-toggle { display: flex; align-items: center; gap: 6px; font-size: 11px; color: #55555a; margin-top: 8px; }
+    .link-row { display: flex; align-items: center; gap: 10px; background: #f2f2f4; border-radius: 20px; padding: 10px 12px; }
+    .link-row.danger { background: #fdecec; }
+    .link-avatar { width: 42px; height: 42px; border-radius: 999px; background-size: cover; background-position: center; display: flex; align-items: center; justify-content: center; font-size: 18px; border: 1px solid rgba(0,0,0,0.12); flex-shrink: 0; }
+    .dock { position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); width: min(92vw, 22rem); background: #c9c9ce; border-radius: 999px; padding: 7px; display: flex; justify-content: space-between; z-index: 40; box-shadow: 0 18px 40px -16px rgba(0,0,0,0.5); }
+    .dock button { width: 50px; height: 50px; border-radius: 999px; color: #1c1c1c; display: flex; align-items: center; justify-content: center; transition: background 0.15s ease; }
+    .dock button.active { background: #1c1c1c; color: #ffffff; }
+    .preview-bar { position: fixed; top: 12px; left: 50%; transform: translateX(-50%); z-index: 55; display: flex; align-items: center; gap: 4px; padding: 5px; background: #1c1c1c; border-radius: 999px; box-shadow: 0 16px 36px -14px rgba(0,0,0,0.6); }
+    .preview-bar button { padding: 8px 13px; border-radius: 999px; font-size: 12px; font-weight: 700; color: #ffffff; white-space: nowrap; }
+    .preview-bar button.first { background: #ffffff; color: #1c1c1c; }
   </style>
 </head>
 <body class="antialiased overflow-x-hidden">
 
-  <!-- Studio Admin Top Bar (only when ?admin=1) -->
-  <nav id="adminNavBar" class="hidden sticky top-0 z-40 bg-neutral-950/95 backdrop-blur text-white border-b border-white/10">
-    <div class="max-w-3xl mx-auto px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
-      <div class="text-xs tracking-wide text-neutral-300">
-        Studio Admin • <span class="text-white font-semibold">Apologize / Birthday / Anniversary (15)</span>
-      </div>
-      <div class="flex items-center gap-2">
-        <div class="flex bg-neutral-900 p-1 rounded-full border border-white/10">
-          <button id="btnAdminView" type="button" onclick="switchMode('admin')" class="px-3.5 py-1 rounded-full text-xs font-semibold bg-white text-neutral-950 transition">
-            Edit
-          </button>
-          <button id="btnRecipientView" type="button" onclick="switchMode('recipient')" class="px-3.5 py-1 rounded-full text-xs font-semibold text-neutral-300 hover:text-white transition">
-            Preview
-          </button>
-        </div>
-        <button type="button" onclick="logoutAdmin()" class="px-3 py-1 rounded-full text-xs font-semibold bg-white/10 hover:bg-white/20 text-white transition">Logout</button>
-      </div>
-    </div>
-  </nav>
 
   <div id="statusToast" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-50 max-w-sm w-[90%] px-4 py-2.5 rounded-2xl bg-neutral-900 text-white text-xs font-medium shadow-xl border border-white/15 flex items-center justify-between gap-3">
     <span id="statusToastText" class="burmese-text"></span>
@@ -268,180 +296,220 @@
   </div>
 
   <!-- ==================== ADMIN LOGIN (plain URL, no ?id=) ==================== -->
-  <main id="loginContainer" class="hidden max-w-sm mx-auto px-4 pt-16 pb-16 min-h-screen flex flex-col justify-center">
-    <section class="keepsake-card p-8 text-center">
-      <p class="text-[11px] uppercase tracking-[0.22em] mb-2" style="color: var(--accent-text)">Studio</p>
-      <h1 class="text-2xl font-semibold mb-5 burmese-text editorial-title">Admin ဝင်ရန်</h1>
-      <input id="loginEmail" type="email" placeholder="Email" autocomplete="username" class="w-full px-4 py-3 rounded-2xl border border-neutral-300 bg-white text-neutral-900 text-sm mb-3" />
-      <input id="loginPassword" type="password" placeholder="Password" autocomplete="current-password" onkeydown="if(event.key==='Enter')handleLogin()" class="w-full px-4 py-3 rounded-2xl border border-neutral-300 bg-white text-neutral-900 text-sm mb-3" />
-      <p id="loginError" class="hidden text-xs text-rose-600 mb-3 burmese-text"></p>
-      <button id="loginBtn" type="button" onclick="handleLogin()" class="w-full py-3 rounded-full themed-btn text-white font-semibold text-sm burmese-text">ဝင်မယ်</button>
+  <main id="loginContainer" class="hidden min-h-screen flex items-center justify-center px-4 py-10">
+    <section class="studio-solo w-full max-w-sm">
+      <div class="flex justify-center mb-4">
+        <span class="st-circle" style="width:58px;height:58px">
+          <svg class="ic" viewBox="0 0 24 24" style="width:24px;height:24px"><rect x="5" y="11" width="14" height="9" rx="2"></rect><path d="M8 11V8a4 4 0 018 0v3"></path></svg>
+        </span>
+      </div>
+      <h1 class="text-center text-2xl font-bold mb-1">Log In</h1>
+      <p class="text-center text-xs st-sub mb-6 burmese-text">Keepsake Studio · Admin only</p>
+      <div class="space-y-3">
+        <input id="loginEmail" type="email" placeholder="Email" autocomplete="username" class="st-input" />
+        <input id="loginPassword" type="password" placeholder="Password" autocomplete="current-password" onkeydown="if(event.key==='Enter')handleLogin()" class="st-input" />
+      </div>
+      <p id="loginError" class="hidden text-xs mt-3 burmese-text" style="color:#c0392b"></p>
+      <button id="loginBtn" type="button" onclick="handleLogin()" class="st-btn dark w-full mt-5 burmese-text">ဝင်မယ်</button>
     </section>
   </main>
 
   <!-- ==================== ADMIN STUDIO ==================== -->
-  <main id="adminContainer" class="hidden max-w-3xl mx-auto px-4 pt-6 pb-28">
-    <div class="bg-white/95 text-neutral-900 rounded-3xl border border-neutral-200 shadow-xl p-6 sm:p-8 space-y-6">
-      <div class="flex flex-wrap items-start justify-between gap-3 pb-4 border-b border-neutral-200">
-        <div>
-          <h1 class="text-xl font-bold burmese-text">Keepsake Link Studio</h1>
-          <p class="text-xs text-neutral-500 mt-1 burmese-text">
-            Firebase Realtime DB ချိတ်ပြီး <code class="px-1 py-0.5 bg-neutral-100 rounded">?id=xxxxxx</code> Link တိုတွေ တစ်နေ့အများကြီး ထုတ်နိုင်ပါတယ်။
-          </p>
-        </div>
-        <span id="storageModeBadge" class="px-3 py-1 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-800 border border-amber-200">
-          Local Demo Mode
-        </span>
-      </div>
+  <main id="adminContainer" class="hidden">
+    <div class="studio-sheet">
 
-      <div class="p-4 rounded-2xl bg-neutral-50 border border-neutral-200 space-y-2">
-        <label class="block text-xs font-bold text-neutral-800 burmese-text">
-          Brand Base URL (Personal GitHub username ဖျောက်ရန်)
-        </label>
-        <input id="inputBaseUrl" type="url" placeholder="https://brand-studio.github.io/keepsake/" class="w-full px-3.5 py-2 rounded-xl bg-white border border-neutral-200 text-xs font-mono" />
-        <p class="text-[11px] text-neutral-500 burmese-text">
-          Brand နာမည်နဲ့ GitHub account သစ်ဖွင့်ပြီး publish လုပ်ထားတဲ့ URL ထည့်ထားရင် ထွက်သမျှ link တိုင်း အဲ့ဒီ URL ပဲ သုံးမယ်။ ဗလာထားရင် လက်ရှိ ဖွင့်ထားတဲ့ URL ကို သုံးမယ်။
-        </p>
-      </div>
-
-      <div class="p-4 rounded-2xl bg-neutral-50 border border-neutral-200 space-y-3">
-        <div class="grid grid-cols-3 gap-2" id="categoryTabs"></div>
-        <div class="grid grid-cols-1 sm:grid-cols-5 gap-2" id="themeCardsGrid"></div>
-        <p id="themePreviewDesc" class="text-xs text-neutral-600 burmese-text"></p>
-      </div>
-
-      <div class="p-4 rounded-2xl bg-neutral-50 border border-neutral-200 space-y-2.5">
-        <div class="flex items-center justify-between gap-2">
-          <label class="text-xs font-bold text-neutral-800 burmese-text">⚡ Quick Paste (တစ်ခါတည်း Paste လုပ်ပြီး အကုန်ဖြည့်)</label>
-          <button type="button" onclick="fillQuickExample()" class="px-2.5 py-1 rounded-lg bg-white border border-neutral-300 text-[11px] font-semibold text-neutral-700">ဥပမာ ထည့်ကြည့်</button>
-        </div>
-        <textarea id="quickPasteInput" rows="7" placeholder="Nickname: ...&#10;Sender: ...&#10;Q1: ...&#10;A1: နှိပ်ရမယ့်အဖြေ | နှိပ်ရင်ထွက်မယ့်စာ&#10;D1: ရှောင်ပြေးမယ့်ခလုတ်&#10;Heading: ...&#10;Letter: ...&#10;Surprise: ...&#10;Media: https://..." class="w-full px-3.5 py-2.5 rounded-xl border border-neutral-200 text-xs font-mono"></textarea>
-        <button type="button" onclick="applyQuickPaste()" class="w-full py-2.5 rounded-xl bg-neutral-900 text-white text-xs font-semibold burmese-text">Form ထဲ အလိုအလျောက် ဖြည့်မယ်</button>
-        <p class="text-[11px] text-neutral-500 burmese-text">မေးခွန်း Q1/A1/D1၊ Q2/A2/D2 ... အတိုင်း ထပ်ထည့်လို့ရတယ်။ Welcome: Auto လို့ရေးရင် မူလစာသားပဲ ကျန်မယ်။ စာရှည် (Letter) ကို အတန်းအများကြီး ရေးလို့ရတယ်။</p>
-      </div>
-
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <div>
-          <label class="block text-xs font-semibold text-neutral-700 mb-1.5 burmese-text">လက်ခံသူ နာမည်</label>
-          <input id="inputNickname" type="text" class="w-full px-3.5 py-2.5 rounded-xl border border-neutral-200 text-sm" />
-        </div>
-        <div>
-          <label class="block text-xs font-semibold text-neutral-700 mb-1.5 burmese-text">ပို့သူ နာမည်</label>
-          <input id="inputSender" type="text" class="w-full px-3.5 py-2.5 rounded-xl border border-neutral-200 text-sm" />
-        </div>
-      </div>
-
-      <div>
-        <label class="block text-xs font-semibold text-neutral-700 mb-1.5 burmese-text">အဖွင့်စာ</label>
-        <textarea id="inputIntro" rows="2" class="w-full px-3.5 py-2.5 rounded-xl border border-neutral-200 text-sm burmese-text"></textarea>
-      </div>
-
-      <div class="p-4 rounded-2xl bg-neutral-50 border border-neutral-200">
-        <div class="flex items-center justify-between mb-3">
-          <label class="text-xs font-bold text-neutral-900 burmese-text">မေးခွန်းများ (Q&amp;A)</label>
-          <button type="button" onclick="addQuestionBlock()" class="px-3 py-1 rounded-lg bg-neutral-900 text-white text-xs font-semibold">
-            + မေးခွန်းထပ်ထည့်
-          </button>
-        </div>
-        <div id="adminQuestionsList" class="space-y-3"></div>
-      </div>
-
-      <div>
-        <label class="block text-xs font-semibold text-neutral-700 mb-1.5 burmese-text">နောက်ဆုံး ခေါင်းစဉ်</label>
-        <input id="inputHeading" type="text" class="w-full px-3.5 py-2.5 rounded-xl border border-neutral-200 text-sm burmese-text" />
-      </div>
-
-      <div>
-        <label class="block text-xs font-semibold text-neutral-700 mb-1.5 burmese-text">အဓိက စာသား</label>
-        <textarea id="inputLetter" rows="4" class="w-full px-3.5 py-2.5 rounded-xl border border-neutral-200 text-sm burmese-text"></textarea>
-      </div>
-
-      <div class="p-4 rounded-2xl bg-neutral-50 border border-neutral-200 space-y-3">
-        <label class="block text-xs font-bold text-neutral-800 burmese-text">ဓာတ်ပုံ / MP4 / YouTube URL</label>
-        <div class="flex gap-4 text-xs">
-          <label class="flex items-center gap-1.5 cursor-pointer">
-            <input type="radio" name="mediaType" value="image" checked /> ဓာတ်ပုံ (Image URL)
-          </label>
-          <label class="flex items-center gap-1.5 cursor-pointer">
-            <input type="radio" name="mediaType" value="video" /> ဗီဒီယို (MP4 / YouTube URL)
-          </label>
-        </div>
-        <input id="inputMediaUrl" type="url" placeholder="https://youtu.be/...?t=65 သို့မဟုတ် https://..." class="w-full px-3.5 py-2 rounded-xl bg-white border border-neutral-200 text-xs" />
-      </div>
-
-      <div class="p-4 rounded-2xl bg-neutral-50 border border-neutral-200 space-y-3">
-        <label class="block text-xs font-bold text-neutral-800 burmese-text">စာမဖတ်ခင် ဖွင့်ရတဲ့ အဆင့်</label>
-        <div class="flex flex-wrap gap-x-4 gap-y-2 text-xs">
-          <label class="flex items-center gap-1.5 cursor-pointer"><input type="radio" name="revealStyle" value="gift" checked /> 🎁 လက်ဆောင်ဘူး (၃ ချက်နှိပ်)</label>
-          <label class="flex items-center gap-1.5 cursor-pointer"><input type="radio" name="revealStyle" value="scratch" /> ✨ Scratch card (ပွတ်)</label>
-          <label class="flex items-center gap-1.5 cursor-pointer"><input type="radio" name="revealStyle" value="none" /> မထည့်ဘူး</label>
-        </div>
-        <label class="block text-xs font-semibold text-neutral-700 burmese-text">နောက်ဆုံး ၃ စက္ကန့် ဖိပြီးရင် ပေါ်မယ့် Surprise စာ</label>
-        <textarea id="inputSurprise" rows="2" class="w-full px-3.5 py-2.5 rounded-xl border border-neutral-200 text-sm burmese-text"></textarea>
-      </div>
-
-      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-center">
-        <div class="flex items-center gap-2">
-          <button id="resetFormBtn" type="button" onclick="handleResetClick()" class="w-full py-3.5 px-4 rounded-2xl bg-neutral-100 hover:bg-neutral-200 border border-neutral-300 text-neutral-700 font-semibold text-sm burmese-text transition">
-            Reset (အသစ်စမည်)
-          </button>
-        </div>
-        <button id="generateBtn" type="button" onclick="generateShareLink()" class="sm:col-span-2 py-3.5 rounded-2xl bg-neutral-900 hover:bg-neutral-800 text-white font-bold text-sm burmese-text transition">
-          Save &amp; Generate Short 72h Link
+      <!-- Header: back(logout) · title · preview -->
+      <header class="flex items-center justify-between mb-5">
+        <button type="button" onclick="logoutAdmin()" class="st-circle" aria-label="Logout">
+          <svg class="ic" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"></path></svg>
         </button>
-      </div>
-      <div id="resetConfirmBar" class="hidden p-3 rounded-2xl bg-amber-50 border border-amber-200 flex items-center justify-between gap-2 text-xs">
-        <span class="text-amber-900 burmese-text font-medium">လက်ရှိ ခေါင်းစဉ်အတွက် Form ကို အသစ်ပြန်ရှင်းမလား?</span>
-        <div class="flex gap-2 shrink-0">
-          <button type="button" onclick="cancelResetConfirm()" class="px-3 py-1 rounded-lg bg-white border border-amber-300 text-amber-900 font-semibold">မလုပ်တော့</button>
-          <button type="button" onclick="confirmResetAdminForm()" class="px-3 py-1 rounded-lg bg-amber-700 text-white font-semibold">ပြန်ရှင်းမယ်</button>
-        </div>
-      </div>
+        <h1 id="adminPageTitle" class="text-base font-bold">Create</h1>
+        <button type="button" onclick="switchMode('recipient')" class="st-circle" aria-label="Preview">
+          <svg class="ic" viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+        </button>
+      </header>
 
-      <div id="generatedLinkBox" class="hidden p-4 rounded-2xl bg-emerald-50 border border-emerald-200">
-        <p class="text-xs font-bold text-emerald-900 mb-2 burmese-text">Client ဆီ ပို့ရမယ့် Link တို:</p>
-        <div class="flex gap-2">
-          <input id="shareUrlInput" type="text" readonly class="flex-1 px-3 py-2 rounded-xl bg-white border border-emerald-200 text-xs text-neutral-800 font-mono" />
-          <button type="button" onclick="copyShareUrl()" class="px-4 py-2 rounded-xl bg-emerald-700 text-white text-xs font-semibold">
-            Copy
-          </button>
+      <!-- ===== TAB: CREATE ===== -->
+      <section data-admin-tab="create" class="space-y-5">
+        <div class="flex items-center gap-3">
+          <span class="st-circle light" style="width:48px;height:48px">K</span>
+          <div>
+            <p class="text-sm font-bold">Hi, Admin</p>
+            <p class="text-xs st-sub burmese-text">Link အသစ် ဖန်တီးမယ်</p>
+          </div>
         </div>
-        <p id="genStatusBadge" class="text-[11px] text-emerald-800 mt-2 font-medium"></p>
-      </div>
 
-      <div class="p-4 rounded-2xl bg-neutral-50 border border-neutral-200 space-y-2.5">
-        <div class="flex items-center justify-between">
-          <span class="text-xs font-bold text-neutral-800 burmese-text">ဒီစက်မှာ ထုတ်ထားတဲ့ Link များ</span>
-          <span id="batchCountBadge" class="text-[11px] font-semibold text-neutral-500">0 links</span>
+        <div class="st-hero">
+          <span id="heroSwatch" class="hero-swatch"></span>
+          <div class="min-w-0 flex-1">
+            <p id="heroThemeCat" class="text-[11px] font-semibold" style="opacity:0.85">Apologize</p>
+            <p id="heroThemeName" class="text-lg font-bold truncate">Theme</p>
+          </div>
+          <button type="button" onclick="showAdminTab('theme')" class="st-btn dark" style="padding:9px 15px;font-size:12px">Change</button>
         </div>
-        <div id="recentLinksList" class="space-y-2 text-xs text-neutral-500 burmese-text">
-          မထုတ်ရသေးပါ။
+
+        <details class="st-card">
+          <summary class="st-h burmese-text" style="cursor:pointer">⚡ Quick Paste (တစ်ခါတည်း Paste လုပ်ပြီး အကုန်ဖြည့်)</summary>
+          <div class="space-y-2.5 mt-3">
+            <textarea id="quickPasteInput" rows="7" placeholder="Nickname: ...&#10;Sender: ...&#10;Q1: ...&#10;A1: နှိပ်ရမယ့်အဖြေ | နှိပ်ရင်ထွက်မယ့်စာ&#10;A1: နောက်ထပ်အဖြေ | ထွက်မယ့်စာ&#10;D1: ရှောင်ပြေးမယ့်ခလုတ်&#10;Heading: ...&#10;Letter: ...&#10;Surprise: ...&#10;Media: https://..." class="st-input" style="font-family: ui-monospace, monospace; font-size: 12px;"></textarea>
+            <div class="flex gap-2">
+              <button type="button" onclick="fillQuickExample()" class="st-btn gray" style="flex:0 0 40%; font-size:12px">ဥပမာ</button>
+              <button type="button" onclick="applyQuickPaste()" class="st-btn dark flex-1 burmese-text" style="font-size:12px">အလိုအလျောက် ဖြည့်မယ်</button>
+            </div>
+            <p class="text-[11px] st-sub burmese-text">Q1/A1/D1 ... အတိုင်း မေးခွန်းထပ်ထည့်နိုင်တယ်။ A1 ကို အကြိမ်ကြိမ်ရေးရင် အဖြေ ပိုများမယ်။ Welcome: Auto ဆိုရင် မူလစာသား ကျန်မယ်။ Letter ကို အတန်းများများ ရေးလို့ရတယ်။</p>
+          </div>
+        </details>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="st-label burmese-text">လက်ခံသူ နာမည်</label>
+            <input id="inputNickname" type="text" class="st-input" />
+          </div>
+          <div>
+            <label class="st-label burmese-text">ပို့သူ နာမည်</label>
+            <input id="inputSender" type="text" class="st-input" />
+          </div>
         </div>
-      </div>
+
+        <div>
+          <label class="st-label burmese-text">အဖွင့်စာ</label>
+          <textarea id="inputIntro" rows="2" class="st-input"></textarea>
+        </div>
+
+        <div class="space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="st-h burmese-text">မေးခွန်းများ</span>
+            <button type="button" onclick="addQuestionBlock()" class="st-circle" style="width:36px;height:36px" aria-label="Add question">
+              <svg class="ic" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"></path></svg>
+            </button>
+          </div>
+          <div id="adminQuestionsList" class="space-y-3"></div>
+        </div>
+
+        <div>
+          <label class="st-label burmese-text">နောက်ဆုံး ခေါင်းစဉ်</label>
+          <input id="inputHeading" type="text" class="st-input" />
+        </div>
+
+        <div>
+          <label class="st-label burmese-text">အဓိက စာသား</label>
+          <textarea id="inputLetter" rows="5" class="st-input"></textarea>
+        </div>
+
+        <div class="st-card space-y-3">
+          <span class="st-h burmese-text">ဓာတ်ပုံ / MP4 / YouTube</span>
+          <div class="seg">
+            <label><input type="radio" name="mediaType" value="image" checked /><span>ဓာတ်ပုံ</span></label>
+            <label><input type="radio" name="mediaType" value="video" /><span>ဗီဒီယို / YouTube</span></label>
+          </div>
+          <input id="inputMediaUrl" type="url" placeholder="https://youtu.be/...?t=65 သို့မဟုတ် https://..." class="st-input" />
+        </div>
+
+        <div class="st-card space-y-3">
+          <span class="st-h burmese-text">စာမဖတ်ခင် ဖွင့်ရတဲ့ အဆင့်</span>
+          <div class="seg">
+            <label><input type="radio" name="revealStyle" value="gift" checked /><span>🎁 Gift</span></label>
+            <label><input type="radio" name="revealStyle" value="scratch" /><span>✨ Scratch</span></label>
+            <label><input type="radio" name="revealStyle" value="none" /><span>မထည့်</span></label>
+          </div>
+          <div>
+            <label class="st-label burmese-text">၃ စက္ကန့် ဖိပြီးရင် ပေါ်မယ့် Surprise စာ</label>
+            <textarea id="inputSurprise" rows="2" class="st-input"></textarea>
+          </div>
+        </div>
+
+        <div class="flex gap-2.5">
+          <button id="resetFormBtn" type="button" onclick="handleResetClick()" class="st-btn gray" style="flex:0 0 36%">Reset</button>
+          <button id="generateBtn" type="button" onclick="generateShareLink()" class="st-btn dark flex-1">Save &amp; Generate Link</button>
+        </div>
+
+        <div id="resetConfirmBar" class="hidden st-card flex items-center justify-between gap-2">
+          <span class="text-xs font-semibold burmese-text">Form ကို အသစ်ပြန်ရှင်းမလား?</span>
+          <div class="flex gap-2 shrink-0">
+            <button type="button" onclick="cancelResetConfirm()" class="st-btn gray" style="padding:8px 14px;font-size:12px">မလုပ်တော့</button>
+            <button type="button" onclick="confirmResetAdminForm()" class="st-btn dark" style="padding:8px 14px;font-size:12px">ရှင်းမယ်</button>
+          </div>
+        </div>
+
+        <div id="generatedLinkBox" class="hidden st-card space-y-2">
+          <p class="st-h burmese-text">Client ဆီ ပို့ရမယ့် Link</p>
+          <div class="flex gap-2">
+            <input id="shareUrlInput" type="text" readonly class="st-input" style="font-family: ui-monospace, monospace; font-size: 12px;" />
+            <button type="button" onclick="copyShareUrl()" class="st-btn dark" style="padding:10px 16px">Copy</button>
+          </div>
+          <p id="genStatusBadge" class="text-[11px] st-sub"></p>
+        </div>
+      </section>
+
+      <!-- ===== TAB: THEME ===== -->
+      <section data-admin-tab="theme" class="hidden space-y-4">
+        <div>
+          <p class="text-xl font-bold">Theme</p>
+          <p class="text-xs st-sub burmese-text">Category နဲ့ Theme ရွေးပါ</p>
+        </div>
+        <div id="categoryTabs" class="seg"></div>
+        <div id="themeCardsGrid" class="grid grid-cols-2 gap-3"></div>
+        <p id="themePreviewDesc" class="text-xs st-sub burmese-text"></p>
+        <button type="button" onclick="showAdminTab('create')" class="st-btn dark w-full burmese-text">ဒီ Theme နဲ့ ဆက်လုပ်မယ်</button>
+      </section>
+
+      <!-- ===== TAB: LINKS ===== -->
+      <section data-admin-tab="links" class="hidden space-y-4">
+        <div class="flex items-end justify-between">
+          <div>
+            <p class="text-xl font-bold">Recent Links</p>
+            <p class="text-xs st-sub burmese-text">ထုတ်ထားတဲ့ link အားလုံး</p>
+          </div>
+          <span id="batchCountBadge" class="st-badge">0 links</span>
+        </div>
+        <div id="recentLinksList" class="space-y-2.5 text-xs st-sub burmese-text">မထုတ်ရသေးပါ။</div>
+      </section>
+
+      <!-- ===== TAB: SETTINGS ===== -->
+      <section data-admin-tab="settings" class="hidden space-y-4">
+        <div>
+          <p class="text-xl font-bold">Settings</p>
+          <p class="text-xs st-sub burmese-text">Brand URL နဲ့ အကောင့်</p>
+        </div>
+        <div class="st-card space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <span class="st-h">Storage</span>
+            <span id="storageModeBadge" class="st-badge">Local Demo Mode</span>
+          </div>
+          <p class="text-[11px] st-sub burmese-text">Firebase ချိတ်ထားရင် link တွေကို ဘယ်စက်ကမဆို ဖွင့်လို့ရမယ်။</p>
+        </div>
+        <div class="st-card space-y-2">
+          <label class="st-h burmese-text">Brand Base URL</label>
+          <input id="inputBaseUrl" type="url" placeholder="https://brand-studio.github.io/keepsake/" class="st-input" style="font-family: ui-monospace, monospace; font-size: 12px;" />
+          <p class="text-[11px] st-sub burmese-text">ဗလာထားရင် လက်ရှိ ဖွင့်ထားတဲ့ URL ကို သုံးမယ်။ Brand နာမည်နဲ့ GitHub account သစ်ဖွင့်ထားရင် အဲ့ဒီ URL ထည့်ပါ။</p>
+        </div>
+        <button type="button" onclick="logoutAdmin()" class="st-btn gray w-full">Logout</button>
+      </section>
     </div>
+
+    <!-- Bottom dock -->
+    <nav class="dock" aria-label="Studio navigation">
+      <button type="button" data-dock="create" onclick="showAdminTab('create')" aria-label="Create">
+        <svg class="ic" viewBox="0 0 24 24"><path d="M12 20h9"></path><path d="M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"></path></svg>
+      </button>
+      <button type="button" data-dock="theme" onclick="showAdminTab('theme')" aria-label="Theme">
+        <svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><circle cx="8.5" cy="10" r="1"></circle><circle cx="12" cy="7.5" r="1"></circle><circle cx="15.5" cy="10" r="1"></circle></svg>
+      </button>
+      <button type="button" data-dock="links" onclick="showAdminTab('links')" aria-label="Links">
+        <svg class="ic" viewBox="0 0 24 24"><path d="M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1"></path><path d="M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1"></path></svg>
+      </button>
+      <button type="button" data-dock="settings" onclick="showAdminTab('settings')" aria-label="Settings">
+        <svg class="ic" viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"></path><circle cx="16" cy="6" r="2"></circle><circle cx="10" cy="12" r="2"></circle><circle cx="18" cy="18" r="2"></circle></svg>
+      </button>
+    </nav>
   </main>
 
   <!-- Preview Helper Bar (only visible when ?admin=1) -->
-  <aside id="previewHelperBar" class="hidden fixed bottom-3 left-1/2 -translate-x-1/2 z-40 max-w-2xl w-[94%] bg-neutral-950/90 text-neutral-200 backdrop-blur-md border border-white/15 rounded-2xl px-3.5 py-2 shadow-2xl">
-    <div class="flex flex-wrap items-center justify-between gap-2 text-[11px]">
-      <div class="flex items-center gap-1.5">
-        <span class="px-2 py-0.5 rounded-full bg-white/10 text-white font-semibold tracking-wide">Preview Lab</span>
-        <button type="button" onclick="toggleStudioFromHelper()" id="helperStudioBtn" class="px-2.5 py-1 rounded-full bg-white text-neutral-950 font-semibold hover:bg-neutral-200 transition">
-          Open Admin
-        </button>
-        <button type="button" onclick="cycleQuickTheme()" class="px-2.5 py-1 rounded-full bg-white/10 hover:bg-white/20 text-white font-medium transition">
-          Cycle Theme
-        </button>
-      </div>
-      <div class="flex items-center gap-1.5">
-        <select id="helperThemeSelect" onchange="selectHelperTheme(this.value)" aria-label="Quick Theme Preview" class="bg-neutral-900 border border-white/15 text-neutral-100 rounded-full px-2.5 py-1 text-[11px] outline-none">
-        </select>
-        <button type="button" id="helperExpireBtn" onclick="toggleSimulateExpired()" class="px-2.5 py-1 rounded-full bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 border border-amber-400/30 font-medium transition">
-          Simulate Expired
-        </button>
-      </div>
-    </div>
-  </aside>
+  <div id="previewBar" class="hidden preview-bar">
+    <button type="button" class="first" onclick="switchMode('admin')">← Studio</button>
+    <button type="button" onclick="restartPreview()">↻ ပြန်စ</button>
+    <button type="button" id="helperExpireBtn" onclick="toggleSimulateExpired()">⏰ Expired: OFF</button>
+  </div>
 
   <script>
     // Firebase Realtime Database (connected)
@@ -769,16 +837,6 @@
       return THEMES_15.find(t => t.id === themeId) || THEMES_15[0];
     }
 
-    function populateHelperThemeSelect() {
-      const select = document.getElementById("helperThemeSelect");
-      if (!select) return;
-      select.innerHTML = THEMES_15.map(t => {
-        const catLabel = CATEGORIES[t.category]?.label || t.category;
-        return `<option value="${escapeAttr(t.id)}">${t.icon} ${catLabel}: ${escapeAttr(t.name)}</option>`;
-      }).join("");
-      select.value = appData.themeId;
-    }
-
     function applyTheme(themeId) {
       const t = getTheme(themeId);
       const cat = CATEGORIES[t.category] || CATEGORIES.makeup;
@@ -807,68 +865,34 @@
       document.getElementById("holdLabel").textContent = holdDone ? cat.done : cat.hold;
       document.getElementById("holdHeart").textContent = holdDone ? cat.doneIcon : cat.icon;
 
-      const helperSelect = document.getElementById("helperThemeSelect");
-      if (helperSelect) helperSelect.value = t.id;
-
       const descEl = document.getElementById("themePreviewDesc");
       if (descEl) descEl.textContent = `${cat.label} • ${t.name} — ${t.desc}`;
     }
 
-    function selectHelperTheme(themeId) {
-      const t = getTheme(themeId);
-      appData.themeId = t.id;
-      appData.category = t.category;
-      activeAdminCategory = t.category;
-      applyTheme(t.id);
-      if (studioVisible && !document.getElementById("adminContainer").classList.contains("hidden")) {
-        renderAdminThemePicker();
-      }
-    }
-
-    function cycleQuickTheme() {
-      const idx = THEMES_15.findIndex(t => t.id === appData.themeId);
-      const next = THEMES_15[(idx + 1) % THEMES_15.length];
-      selectHelperTheme(next.id);
-      showToast(`${next.icon} ${CATEGORIES[next.category].label} — ${next.name}`);
-    }
 
     function toggleSimulateExpired() {
       simulateExpired = !simulateExpired;
       const btn = document.getElementById("helperExpireBtn");
-      if (btn) {
-        btn.textContent = simulateExpired ? "Restore 72h" : "Simulate Expired";
-        btn.className = simulateExpired
-          ? "px-2.5 py-1 rounded-full bg-emerald-500/25 hover:bg-emerald-500/35 text-emerald-200 border border-emerald-400/40 font-semibold transition"
-          : "px-2.5 py-1 rounded-full bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 border border-amber-400/30 font-medium transition";
-      }
+      if (btn) btn.textContent = simulateExpired ? "⏰ Expired: ON" : "⏰ Expired: OFF";
       initRecipientView();
-      showToast(simulateExpired ? "Expired state simulated." : "Active 72h timer restored.");
+      showToast(simulateExpired ? "Expired state simulated." : "Active timer restored.");
     }
 
-    function toggleStudioFromHelper() {
-      const adminVisible = studioVisible && !document.getElementById("adminContainer").classList.contains("hidden");
-      if (adminVisible) {
-        switchMode("recipient");
-      } else {
-        studioVisible = true;
-        document.getElementById("adminNavBar").classList.remove("hidden");
-        switchMode("admin");
-      }
-      syncHelperStudioButton();
+    function restartPreview() {
+      simulateExpired = false;
+      const btn = document.getElementById("helperExpireBtn");
+      if (btn) btn.textContent = "⏰ Expired: OFF";
+      closeSurprise();
+      resetHold();
+      initRecipientView();
     }
 
-    function syncHelperStudioButton() {
-      const btn = document.getElementById("helperStudioBtn");
-      if (!btn) return;
-      const adminVisible = studioVisible && !document.getElementById("adminContainer").classList.contains("hidden");
-      btn.textContent = adminVisible ? "Back to Recipient" : "Open Admin";
-    }
 
     function renderAdminThemePicker() {
       const tabs = document.getElementById("categoryTabs");
       tabs.innerHTML = Object.entries(CATEGORIES).map(([key, cfg]) => {
-        const active = key === activeAdminCategory;
-        return `<button type="button" onclick="selectAdminCategory('${key}')" class="py-2 px-3 rounded-xl text-xs font-semibold burmese-text ${active ? "bg-neutral-900 text-white" : "bg-white border border-neutral-200 text-neutral-700"}">${cfg.label} (5)</button>`;
+        const on = key === activeAdminCategory;
+        return `<button type="button" onclick="selectAdminCategory('${key}')" class="${on ? "on" : ""} burmese-text">${cfg.label}</button>`;
       }).join("");
 
       const grid = document.getElementById("themeCardsGrid");
@@ -876,13 +900,14 @@
       grid.innerHTML = items.map(t => {
         const active = t.id === appData.themeId;
         return `
-          <button type="button" onclick="selectAdminTheme('${t.id}')" class="p-2.5 rounded-xl border text-left transition-all ${active ? "border-neutral-900 ring-2 ring-neutral-900/20 bg-white" : "border-neutral-200 bg-white/80 hover:bg-white"}">
-            <div class="h-8 rounded-lg mb-1.5 border border-black/10" style="background-color:${t.bgColor}; background-image:${t.bgImage}; background-size:cover;"></div>
-            <div class="text-[11px] font-semibold text-neutral-800 truncate">${t.icon} ${t.name}</div>
+          <button type="button" onclick="selectAdminTheme('${t.id}')" class="theme-tile ${active ? "on" : ""}">
+            <span class="theme-swatch" style="background-color:${t.bgColor}; background-image:${t.bgImage};"></span>
+            <span class="theme-name">${t.icon} ${escapeAttr(t.name)}</span>
           </button>
         `;
       }).join("");
     }
+
 
     function selectAdminCategory(category) {
       activeAdminCategory = category;
@@ -891,7 +916,9 @@
       if (first) appData.themeId = first.id;
       applyTheme(appData.themeId);
       renderAdminThemePicker();
+      updateHeroTheme();
     }
+
 
     function selectAdminTheme(themeId) {
       const t = getTheme(themeId);
@@ -900,6 +927,7 @@
       activeAdminCategory = t.category;
       applyTheme(t.id);
       renderAdminThemePicker();
+      updateHeroTheme();
     }
 
     function escapeAttr(str) {
@@ -918,35 +946,32 @@
       return { id: idMatch[1], start: tMatch ? Number(tMatch[1]) : 0 };
     }
 
+
     function switchMode(mode) {
       const rCont = document.getElementById("recipientContainer");
       const aCont = document.getElementById("adminContainer");
-      const btnR = document.getElementById("btnRecipientView");
-      const btnA = document.getElementById("btnAdminView");
+      const bar = document.getElementById("previewBar");
 
       if (mode === "recipient") {
         if (studioVisible && !aCont.classList.contains("hidden")) syncFormToAppData();
+        document.body.classList.remove("admin-mode");
         rCont.classList.remove("hidden");
         aCont.classList.add("hidden");
-        if (btnR && btnA) {
-          btnR.className = "px-3.5 py-1 rounded-full text-xs font-semibold bg-white text-neutral-950 transition";
-          btnA.className = "px-3.5 py-1 rounded-full text-xs font-semibold text-neutral-300 hover:text-white transition";
-        }
+        bar.classList.toggle("hidden", !studioVisible);
         applyTheme(appData.themeId);
+        resetHold();
+        closeSurprise();
         initRecipientView();
       } else {
         clearInterval(countdownInterval);
+        document.body.classList.add("admin-mode");
+        closeSurprise();
         aCont.classList.remove("hidden");
         rCont.classList.add("hidden");
-        if (btnR && btnA) {
-          btnA.className = "px-3.5 py-1 rounded-full text-xs font-semibold bg-white text-neutral-950 transition";
-          btnR.className = "px-3.5 py-1 rounded-full text-xs font-semibold text-neutral-300 hover:text-white transition";
-        }
-        renderAdminThemePicker();
+        bar.classList.add("hidden");
         populateAdminForm();
-        renderRecentLinks();
+        showAdminTab(adminTab);
       }
-      syncHelperStudioButton();
     }
 
     function initRecipientView() {
@@ -1016,6 +1041,7 @@
 
       const container = document.getElementById("optionsContainer");
       container.innerHTML = "";
+      const hasClickable = qObj.options.some((o) => !o.dodge);
 
       qObj.options.forEach((opt) => {
         const btn = document.createElement("button");
@@ -1023,7 +1049,7 @@
         btn.className = "w-full text-left px-4 py-3.5 rounded-2xl bg-white hover:bg-neutral-50 border border-neutral-200 text-sm font-medium text-neutral-800 shadow-sm burmese-text";
         btn.textContent = opt.text;
 
-        if (opt.dodge) {
+        if (opt.dodge && hasClickable) {
           const dodgeHandler = (e) => {
             e.preventDefault();
             const randX = Math.floor(Math.random() * 140) - 70;
@@ -1127,6 +1153,7 @@
       [/^(surprise|ဆုချ)$/i, "surprise"]
     ];
 
+
     function parseQuickPaste(text) {
       const out = { questions: {} };
       let cur = null;
@@ -1140,7 +1167,12 @@
             const t = qm[1].toLowerCase();
             const n = Number(qm[2]);
             if (!out.questions[n]) out.questions[n] = {};
-            out.questions[n][t] = val;
+            if (t === "q") {
+              out.questions[n].q = val;
+            } else {
+              if (!out.questions[n][t]) out.questions[n][t] = [];
+              out.questions[n][t].push(val);
+            }
             cur = null;
             return;
           }
@@ -1158,6 +1190,7 @@
       Object.keys(out).forEach((k) => { if (typeof out[k] === "string") out[k] = out[k].trim(); });
       return out;
     }
+
 
     function applyQuickPaste() {
       const text = document.getElementById("quickPasteInput").value;
@@ -1181,21 +1214,20 @@
       nums.forEach((n) => {
         const q = d.questions[n];
         if (!q.q) return;
-        const parts = (q.a || "").split("|");
-        const ans = (parts[0] || "").trim();
-        const fb = parts.slice(1).join("|").trim();
-        qs.push({
-          q: q.q,
-          options: [
-            { text: ans || "ဟုတ်ကဲ့ 🤍", feedback: fb },
-            { text: (q.d || "").trim() || "မလုပ်ဘူး 😤", feedback: "", dodge: true }
-          ]
+        const opts = (q.a || []).map((line) => {
+          const parts = line.split("|");
+          return { text: (parts[0] || "").trim() || "ဟုတ်ကဲ့ 🤍", feedback: parts.slice(1).join("|").trim() };
         });
+        if (!opts.length) opts.push({ text: "ဟုတ်ကဲ့ 🤍", feedback: "" });
+        const dodges = (q.d || []).map((line) => ({ text: line.trim() || "မလုပ်ဘူး 😤", feedback: "", dodge: true }));
+        if (!dodges.length) dodges.push({ text: "မလုပ်ဘူး 😤", feedback: "", dodge: true });
+        qs.push({ q: q.q, options: opts.concat(dodges) });
       });
       if (qs.length) { appData.questions = qs; filled += qs.length; }
       populateAdminForm();
       showToast(filled ? `ဖြည့်ပြီးပါပြီ (${filled} ခု)` : "ဘာမှ မတွေ့ပါ၊ Nickname: ... ပုံစံအတိုင်း ရေးပါ။");
     }
+
 
     function fillQuickExample() {
       document.getElementById("quickPasteInput").value = [
@@ -1204,6 +1236,7 @@
         "Welcome: Auto",
         "Q1: ကိုယ့်ကို နည်းနည်းလောက် ပြန်နားထောင်ပေးမလား?",
         "A1: နားထောင်ပေးမယ် 🤍 | အချိန်ပေးလို့ ကျေးဇူးအများကြီးတင်တယ်။",
+        "A1: ခဏနေမှ နားထောင်မယ် 🙂 | အိုကေ စောင့်နေမယ်နော်။",
         "D1: မနားထောင်ဘူး 😤",
         "Q2: ကိုယ့်ကို ခွင့်လွှတ်ပေးနိုင်မလား?",
         "A2: ခွင့်လွှတ်မယ် 🥹 | ကိုယ် ပိုကောင်းအောင် ကြိုးစားမယ်။",
@@ -1460,6 +1493,35 @@
       });
     }
 
+
+    // ===== Admin shell (tabs) =====
+    const ADMIN_TABS = { create: "Create", theme: "Theme", links: "Links", settings: "Settings" };
+    let adminTab = "create";
+
+    function showAdminTab(tab) {
+      if (!ADMIN_TABS[tab]) tab = "create";
+      adminTab = tab;
+      document.querySelectorAll("[data-admin-tab]").forEach((el) => el.classList.toggle("hidden", el.dataset.adminTab !== tab));
+      document.querySelectorAll("[data-dock]").forEach((el) => el.classList.toggle("active", el.dataset.dock === tab));
+      document.getElementById("adminPageTitle").textContent = ADMIN_TABS[tab];
+      if (tab === "theme") renderAdminThemePicker();
+      if (tab === "links") renderRecentLinks();
+      if (tab === "create") updateHeroTheme();
+      window.scrollTo({ top: 0 });
+    }
+
+    function updateHeroTheme() {
+      const t = getTheme(appData.themeId);
+      const cat = CATEGORIES[t.category] || CATEGORIES.makeup;
+      const sw = document.getElementById("heroSwatch");
+      if (sw) {
+        sw.style.backgroundColor = t.bgColor;
+        sw.style.backgroundImage = t.bgImage;
+      }
+      document.getElementById("heroThemeName").textContent = `${t.icon} ${t.name}`;
+      document.getElementById("heroThemeCat").textContent = cat.label;
+    }
+
     function populateAdminForm() {
       try {
         document.getElementById("inputBaseUrl").value = localStorage.getItem(BRAND_URL_KEY) || "";
@@ -1476,37 +1538,69 @@
       document.getElementsByName("revealStyle").forEach(r => { r.checked = (r.value === (appData.revealStyle || "gift")); });
       document.getElementById("inputSurprise").value = appData.surprise || "";
       renderAdminQuestions();
+      updateHeroTheme();
     }
+
 
     function renderAdminQuestions() {
       const list = document.getElementById("adminQuestionsList");
       list.innerHTML = "";
       appData.questions.forEach((qItem, idx) => {
         const card = document.createElement("div");
-        card.className = "p-3.5 rounded-xl bg-white border border-neutral-200 space-y-2.5";
-        card.innerHTML = `
-          <div class="flex justify-between items-center">
-            <span class="text-xs font-bold text-neutral-700">မေးခွန်း #${idx + 1}</span>
-            ${appData.questions.length > 1 ? `<button type="button" onclick="removeQuestion(${idx})" class="text-xs text-neutral-400 hover:text-rose-600">ဖျက်မည်</button>` : ""}
+        card.className = "st-card space-y-3";
+        const optsHtml = qItem.options.map((opt, oi) => `
+          <div class="opt-row ${opt.dodge ? "dodge" : ""}">
+            <div class="flex items-center gap-2">
+              <input type="text" value="${escapeAttr(opt.text)}" oninput="appData.questions[${idx}].options[${oi}].text = this.value" placeholder="ခလုတ်စာသား" class="st-input burmese-text" />
+              ${qItem.options.length > 1 ? `<button type="button" onclick="removeOption(${idx}, ${oi})" class="st-circle light" style="width:34px;height:34px;font-size:13px" aria-label="Remove option">✕</button>` : ""}
+            </div>
+            ${opt.dodge ? "" : `<input type="text" value="${escapeAttr(opt.feedback || "")}" oninput="appData.questions[${idx}].options[${oi}].feedback = this.value" placeholder="နှိပ်ရင် ပြန်ပြောမယ့် စာသား" class="st-input burmese-text" style="margin-top:8px" />`}
+            <label class="opt-toggle burmese-text">
+              <input type="checkbox" ${opt.dodge ? "checked" : ""} onchange="toggleDodge(${idx}, ${oi}, this.checked)" />
+              ရှောင်ပြေးမယ့် ခလုတ် (နှိပ်လို့မရ)
+            </label>
           </div>
-          <input type="text" value="${escapeAttr(qItem.q)}" oninput="appData.questions[${idx}].q = this.value" class="w-full px-3 py-2 rounded-lg border border-neutral-200 text-xs burmese-text" />
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            <div class="p-2 rounded-lg bg-emerald-50/50 border border-emerald-100 space-y-1.5">
-              <input type="text" value="${escapeAttr(qItem.options[0].text)}" oninput="appData.questions[${idx}].options[0].text = this.value" class="w-full px-2.5 py-1.5 rounded border border-neutral-200 text-xs burmese-text" />
-              <input type="text" value="${escapeAttr(qItem.options[0].feedback)}" oninput="appData.questions[${idx}].options[0].feedback = this.value" placeholder="ပြန်ပြောမယ့် စာသား" class="w-full px-2.5 py-1.5 rounded border border-neutral-200 text-xs burmese-text" />
-            </div>
-            <div class="p-2 rounded-lg bg-rose-50/50 border border-rose-100 space-y-1.5">
-              <input type="text" value="${escapeAttr(qItem.options[1].text)}" oninput="appData.questions[${idx}].options[1].text = this.value" class="w-full px-2.5 py-1.5 rounded border border-neutral-200 text-xs burmese-text" />
-              <label class="flex items-center gap-1.5 text-[11px] text-neutral-600">
-                <input type="checkbox" ${qItem.options[1].dodge ? "checked" : ""} onchange="appData.questions[${idx}].options[1].dodge = this.checked" />
-                ရှောင်ပြေးမည်
-              </label>
-            </div>
+        `).join("");
+        card.innerHTML = `
+          <div class="flex items-center justify-between">
+            <span class="st-label burmese-text" style="margin:0">မေးခွန်း ${idx + 1}</span>
+            ${appData.questions.length > 1 ? `<button type="button" onclick="removeQuestion(${idx})" class="text-xs font-bold st-sub burmese-text">ဖျက်မည်</button>` : ""}
+          </div>
+          <input type="text" value="${escapeAttr(qItem.q)}" oninput="appData.questions[${idx}].q = this.value" class="st-input burmese-text" />
+          <div class="space-y-2">${optsHtml}</div>
+          <div class="flex gap-2">
+            <button type="button" onclick="addOption(${idx}, false)" class="st-btn gray flex-1 burmese-text" style="font-size:12px;padding:10px">＋ အဖြေ ထပ်ထည့်</button>
+            <button type="button" onclick="addOption(${idx}, true)" class="st-btn gray flex-1 burmese-text" style="font-size:12px;padding:10px">＋ ရှောင်ပြေးခလုတ်</button>
           </div>
         `;
         list.appendChild(card);
       });
     }
+
+    function addOption(qi, dodge) {
+      const q = appData.questions[qi];
+      if (!q) return;
+      q.options.push(dodge
+        ? { text: "မလုပ်ဘူး 😤", feedback: "", dodge: true }
+        : { text: "ဟုတ်ကဲ့ 🤍", feedback: "ကျေးဇူးတင်ပါတယ်။" });
+      renderAdminQuestions();
+    }
+
+    function removeOption(qi, oi) {
+      const q = appData.questions[qi];
+      if (!q || q.options.length <= 1) return;
+      q.options.splice(oi, 1);
+      renderAdminQuestions();
+    }
+
+    function toggleDodge(qi, oi, checked) {
+      const o = appData.questions[qi] && appData.questions[qi].options[oi];
+      if (!o) return;
+      o.dodge = checked;
+      if (checked) o.feedback = "";
+      renderAdminQuestions();
+    }
+
 
     function addQuestionBlock() {
       appData.questions.push({
@@ -1604,6 +1698,10 @@
       return `⏳ ကျန် ${h}နာရီ ${m}မိနစ်`;
     }
 
+
+    const ICON_COPY = '<svg class="ic" viewBox="0 0 24 24" style="width:16px;height:16px"><rect x="9" y="9" width="11" height="11" rx="2"></rect><path d="M5 15V6a2 2 0 012-2h9"></path></svg>';
+    const ICON_TRASH = '<svg class="ic" viewBox="0 0 24 24" style="width:16px;height:16px"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 002 2h6a2 2 0 002-2l1-12M9 7V4h6v3"></path></svg>';
+
     async function renderRecentLinks() {
       const map = await fetchAllGifts();
       const entries = Object.entries(map).sort((a, b) => (b[1].createdAt || 0) - (a[1].createdAt || 0));
@@ -1619,19 +1717,20 @@
         const confirming = pendingDeleteId === id;
         const actions = confirming
           ? `<div class="shrink-0 flex gap-1.5">
-               <button type="button" data-id="${escapeAttr(id)}" onclick="cancelDelete()" class="px-2.5 py-1 rounded-lg bg-white border border-neutral-300 text-neutral-700 text-[11px] font-semibold">မဖျက်တော့</button>
-               <button type="button" data-id="${escapeAttr(id)}" onclick="deleteGift(this.dataset.id)" class="px-2.5 py-1 rounded-lg bg-rose-600 text-white text-[11px] font-semibold">ဖျက်မယ်</button>
+               <button type="button" onclick="cancelDelete()" class="st-btn gray" style="padding:7px 12px;font-size:11px">မဖျက်တော့</button>
+               <button type="button" data-id="${escapeAttr(id)}" onclick="deleteGift(this.dataset.id)" class="st-btn" style="padding:7px 12px;font-size:11px;background:#c0392b;color:#fff">ဖျက်မယ်</button>
              </div>`
           : `<div class="shrink-0 flex gap-1.5">
-               <button type="button" data-copy-url="${escapeAttr(url)}" onclick="copyFromAttr(this)" class="px-2.5 py-1 rounded-lg bg-neutral-900 text-white text-[11px] font-semibold">Copy</button>
-               <button type="button" data-id="${escapeAttr(id)}" onclick="askDelete(this.dataset.id)" class="px-2.5 py-1 rounded-lg bg-white border border-rose-300 text-rose-700 text-[11px] font-semibold">Delete</button>
+               <button type="button" data-copy-url="${escapeAttr(url)}" onclick="copyFromAttr(this)" class="st-circle" style="width:36px;height:36px" aria-label="Copy link">${ICON_COPY}</button>
+               <button type="button" data-id="${escapeAttr(id)}" onclick="askDelete(this.dataset.id)" class="st-circle light" style="width:36px;height:36px" aria-label="Delete link">${ICON_TRASH}</button>
              </div>`;
         return `
-          <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-white border ${confirming ? "border-rose-300" : "border-neutral-200"}">
-            <div class="min-w-0">
-              <div class="font-semibold text-neutral-800 truncate">${escapeAttr(item.nickname)} • ${t.icon} ${t.name}</div>
-              <div class="font-mono text-[11px] text-neutral-500 truncate">${escapeAttr(url)}</div>
-              <div class="text-[11px] text-neutral-500">${confirming ? "ဖျက်လိုက်ရင် လက်ခံသူ link လည်း ချက်ချင်း ပျက်မယ်။ သေချာလား?" : remainingLabel(item)}</div>
+          <div class="link-row ${confirming ? "danger" : ""}">
+            <span class="link-avatar" style="background-color:${t.bgColor}; background-image:${t.bgImage};">${t.icon}</span>
+            <div class="min-w-0 flex-1">
+              <div class="text-[13px] font-bold truncate" style="color:#1c1c1c">${escapeAttr(item.nickname)}</div>
+              <div class="text-[11px] truncate st-sub" style="font-family: ui-monospace, monospace">${escapeAttr(url)}</div>
+              <div class="text-[11px] st-sub burmese-text">${confirming ? "ဖျက်ရင် လက်ခံသူ link ချက်ချင်း ပျက်မယ်။ သေချာလား?" : remainingLabel(item)}</div>
             </div>
             ${actions}
           </div>
@@ -1709,7 +1808,7 @@
         showToast(err.message || "Save မအောင်မြင်ပါ။ Firebase Rules / URL ပြန်စစ်ပါ။");
       } finally {
         btn.disabled = false;
-        btn.textContent = "Save & Generate Short 72h Link";
+        btn.textContent = "Save & Generate Link";
       }
     }
 
@@ -1771,19 +1870,19 @@
       return next.idToken;
     }
 
+
     function showLogin() {
+      document.body.classList.add("admin-mode");
       document.getElementById("recipientContainer").classList.add("hidden");
       document.getElementById("adminContainer").classList.add("hidden");
-      document.getElementById("adminNavBar").classList.add("hidden");
-      document.getElementById("previewHelperBar").classList.add("hidden");
+      document.getElementById("previewBar").classList.add("hidden");
       document.getElementById("loginContainer").classList.remove("hidden");
     }
 
+
     function unlockAdmin() {
       document.getElementById("loginContainer").classList.add("hidden");
-      document.getElementById("previewHelperBar").classList.remove("hidden");
       studioVisible = true;
-      document.getElementById("adminNavBar").classList.remove("hidden");
       switchMode("admin");
     }
 
@@ -1835,12 +1934,10 @@
     }
 
     async function bootstrap() {
-      populateHelperThemeSelect();
-
       const badge = document.getElementById("storageModeBadge");
       if (hasFirebase()) {
         badge.textContent = "Firebase Realtime DB Live";
-        badge.className = "px-3 py-1 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200";
+        badge.className = "st-badge ok";
       }
 
       const params = new URLSearchParams(window.location.search);

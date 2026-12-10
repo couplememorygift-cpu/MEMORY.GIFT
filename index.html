@@ -87,6 +87,14 @@
       from { opacity: 0; transform: translateY(10px); }
       to { opacity: 1; transform: translateY(0); }
     }
+
+    .hold-btn { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; touch-action: none; -webkit-tap-highlight-color: transparent; }
+    @keyframes heartbeat { 0%,100% { transform: scale(1); } 25% { transform: scale(1.18); } 50% { transform: scale(1); } 75% { transform: scale(1.12); } }
+    .heartbeat { animation: heartbeat 1.1s ease-in-out infinite; display: inline-block; }
+    @keyframes giftshake { 0%,100% { transform: rotate(0) scale(1); } 20% { transform: rotate(-9deg) scale(1.05); } 40% { transform: rotate(8deg) scale(1.08); } 60% { transform: rotate(-6deg) scale(1.05); } 80% { transform: rotate(4deg) scale(1.02); } }
+    .gift-shake { animation: giftshake 0.45s ease-in-out; }
+    #giftBoxWrap.open #giftLid { transform: translate(12px, -48px) rotate(26deg); }
+    #giftBoxWrap.open svg { filter: drop-shadow(0 0 14px rgba(255, 214, 120, 0.9)); }
   </style>
 </head>
 <body class="antialiased overflow-x-hidden">
@@ -188,6 +196,38 @@
       </div>
     </section>
 
+    <section id="giftScreen" class="hidden keepsake-card p-8 text-center fade-in">
+      <p class="text-[11px] uppercase tracking-[0.22em] mb-2" style="color: var(--accent-text)">A little something</p>
+      <h2 class="text-2xl font-semibold mb-5 burmese-text editorial-title">လက်ဆောင်လေး ရှိတယ်</h2>
+
+      <div id="giftBoxWrap">
+        <button id="giftBtn" type="button" onclick="tapGift()" class="hold-btn mx-auto block rounded-3xl" aria-label="Open gift">
+          <svg viewBox="0 0 120 120" class="w-44 h-44 mx-auto overflow-visible">
+            <rect x="20" y="58" width="80" height="52" rx="6" style="fill: var(--accent-from)"></rect>
+            <rect x="54" y="58" width="12" height="52" fill="#ffffff" opacity="0.85"></rect>
+            <g id="giftLid" style="transform-origin: 60px 50px; transition: transform 0.6s cubic-bezier(0.3, 1.4, 0.5, 1);">
+              <rect x="14" y="40" width="92" height="20" rx="5" style="fill: var(--accent-to)"></rect>
+              <rect x="54" y="40" width="12" height="20" fill="#ffffff" opacity="0.85"></rect>
+              <ellipse cx="48" cy="34" rx="12" ry="8" fill="none" stroke="#ffffff" stroke-width="4" transform="rotate(-20 48 34)"></ellipse>
+              <ellipse cx="72" cy="34" rx="12" ry="8" fill="none" stroke="#ffffff" stroke-width="4" transform="rotate(20 72 34)"></ellipse>
+            </g>
+          </svg>
+        </button>
+        <p id="giftHint" class="text-xs burmese-text mt-3" style="color: var(--card-muted)"></p>
+      </div>
+
+      <div id="scratchWrap" class="hidden">
+        <div class="relative mx-auto rounded-2xl overflow-hidden border border-black/10" style="width: 300px; max-width: 100%; height: 180px;">
+          <div class="absolute inset-0 flex flex-col items-center justify-center themed-badge">
+            <span class="text-4xl">💌</span>
+            <span class="text-xs burmese-text mt-2">အံ့သြစရာလေး ရှိတယ်...</span>
+          </div>
+          <canvas id="scratchCanvas" class="hold-btn absolute inset-0 w-full h-full"></canvas>
+        </div>
+        <p class="text-xs burmese-text mt-3" style="color: var(--card-muted)">လက်ချောင်းနဲ့ ပွတ်ပြီး ဖွင့်ကြည့်ပါ ✨</p>
+      </div>
+    </section>
+
     <section id="revealScreen" class="hidden keepsake-card p-7 sm:p-8 fade-in">
       <div class="text-center mb-5">
         <span id="revealTag" class="inline-block px-3.5 py-1 rounded-full text-[11px] uppercase tracking-[0.2em] font-semibold mb-2.5 border themed-badge">
@@ -206,11 +246,26 @@
         </div>
       </div>
 
-      <button id="finalActionBtn" type="button" onclick="triggerConfetti()" class="w-full py-3 rounded-full border font-semibold text-xs burmese-text themed-badge">
-        ခွင့်လွှတ်ပေးပါနော် 🤍
-      </button>
+      <div class="flex flex-col items-center gap-2 pt-1">
+        <button id="holdBtn" type="button" class="hold-btn relative w-28 h-28 rounded-full themed-badge border" aria-label="Hold for 3 seconds">
+          <svg viewBox="0 0 100 100" class="absolute inset-0 w-full h-full" style="transform: rotate(-90deg)">
+            <circle cx="50" cy="50" r="44" fill="none" stroke="var(--accent-border)" stroke-width="6"></circle>
+            <circle id="holdRing" cx="50" cy="50" r="44" fill="none" stroke-width="6" stroke-linecap="round" style="stroke: var(--accent-from)" stroke-dasharray="276.46" stroke-dashoffset="276.46"></circle>
+          </svg>
+          <span id="holdHeart" class="absolute inset-0 flex items-center justify-center text-4xl" style="transition: transform 0.12s linear;">🤍</span>
+        </button>
+        <p id="holdLabel" class="text-xs burmese-text text-center max-w-[15rem]" style="color: var(--card-muted)"></p>
+      </div>
     </section>
   </main>
+
+  <div id="surpriseOverlay" class="hidden fixed inset-0 z-50 flex items-center justify-center p-6" style="background: rgba(0,0,0,0.55); backdrop-filter: blur(4px);">
+    <div class="keepsake-card p-8 max-w-sm w-full text-center fade-in">
+      <div class="text-6xl mb-3 heartbeat">💖</div>
+      <p id="surpriseText" class="text-sm whitespace-pre-line burmese-text mb-6"></p>
+      <button type="button" onclick="closeSurprise()" class="w-full py-3 rounded-full themed-btn text-white text-xs font-semibold burmese-text">အိုကေ 🤍</button>
+    </div>
+  </div>
 
   <!-- ==================== ADMIN LOGIN (plain URL, no ?id=) ==================== -->
   <main id="loginContainer" class="hidden max-w-sm mx-auto px-4 pt-16 pb-16 min-h-screen flex flex-col justify-center">
@@ -253,6 +308,16 @@
         <div class="grid grid-cols-3 gap-2" id="categoryTabs"></div>
         <div class="grid grid-cols-1 sm:grid-cols-5 gap-2" id="themeCardsGrid"></div>
         <p id="themePreviewDesc" class="text-xs text-neutral-600 burmese-text"></p>
+      </div>
+
+      <div class="p-4 rounded-2xl bg-neutral-50 border border-neutral-200 space-y-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <label class="text-xs font-bold text-neutral-800 burmese-text">⚡ Quick Paste (တစ်ခါတည်း Paste လုပ်ပြီး အကုန်ဖြည့်)</label>
+          <button type="button" onclick="fillQuickExample()" class="px-2.5 py-1 rounded-lg bg-white border border-neutral-300 text-[11px] font-semibold text-neutral-700">ဥပမာ ထည့်ကြည့်</button>
+        </div>
+        <textarea id="quickPasteInput" rows="7" placeholder="Nickname: ...&#10;Sender: ...&#10;Q1: ...&#10;A1: နှိပ်ရမယ့်အဖြေ | နှိပ်ရင်ထွက်မယ့်စာ&#10;D1: ရှောင်ပြေးမယ့်ခလုတ်&#10;Heading: ...&#10;Letter: ...&#10;Surprise: ...&#10;Media: https://..." class="w-full px-3.5 py-2.5 rounded-xl border border-neutral-200 text-xs font-mono"></textarea>
+        <button type="button" onclick="applyQuickPaste()" class="w-full py-2.5 rounded-xl bg-neutral-900 text-white text-xs font-semibold burmese-text">Form ထဲ အလိုအလျောက် ဖြည့်မယ်</button>
+        <p class="text-[11px] text-neutral-500 burmese-text">မေးခွန်း Q1/A1/D1၊ Q2/A2/D2 ... အတိုင်း ထပ်ထည့်လို့ရတယ်။ Welcome: Auto လို့ရေးရင် မူလစာသားပဲ ကျန်မယ်။ စာရှည် (Letter) ကို အတန်းအများကြီး ရေးလို့ရတယ်။</p>
       </div>
 
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -302,6 +367,17 @@
           </label>
         </div>
         <input id="inputMediaUrl" type="url" placeholder="https://youtu.be/...?t=65 သို့မဟုတ် https://..." class="w-full px-3.5 py-2 rounded-xl bg-white border border-neutral-200 text-xs" />
+      </div>
+
+      <div class="p-4 rounded-2xl bg-neutral-50 border border-neutral-200 space-y-3">
+        <label class="block text-xs font-bold text-neutral-800 burmese-text">စာမဖတ်ခင် ဖွင့်ရတဲ့ အဆင့်</label>
+        <div class="flex flex-wrap gap-x-4 gap-y-2 text-xs">
+          <label class="flex items-center gap-1.5 cursor-pointer"><input type="radio" name="revealStyle" value="gift" checked /> 🎁 လက်ဆောင်ဘူး (၃ ချက်နှိပ်)</label>
+          <label class="flex items-center gap-1.5 cursor-pointer"><input type="radio" name="revealStyle" value="scratch" /> ✨ Scratch card (ပွတ်)</label>
+          <label class="flex items-center gap-1.5 cursor-pointer"><input type="radio" name="revealStyle" value="none" /> မထည့်ဘူး</label>
+        </div>
+        <label class="block text-xs font-semibold text-neutral-700 burmese-text">နောက်ဆုံး ၃ စက္ကန့် ဖိပြီးရင် ပေါ်မယ့် Surprise စာ</label>
+        <textarea id="inputSurprise" rows="2" class="w-full px-3.5 py-2.5 rounded-xl border border-neutral-200 text-sm burmese-text"></textarea>
       </div>
 
       <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-center">
@@ -468,9 +544,9 @@
     }
 
     const CATEGORIES = {
-      makeup: { label: "Apologize", tag: "Apologize", btn: "ခွင့်လွှတ်ပေးပါနော် 🤍" },
-      birthday: { label: "Birthday", tag: "Happy Birthday", btn: "ဆုတောင်းလေး သိမ်းထားမယ် 🎂" },
-      anniversary: { label: "Anniversary", tag: "Happy Anniversary", btn: "နောက်နှစ်တွေလည်း အတူတူ ❤️" }
+      makeup: { label: "Apologize", tag: "Apologize", icon: "🤍", doneIcon: "💖", hold: "စိတ်ကောက်ပြေပြီဆိုရင် နှလုံးသားကို ၃ စက္ကန့် ဖိထားပါ", done: "ကျေးဇူးတင်တယ် 🤍 (ထပ်နှိပ်ရင် ပြန်ကြည့်လို့ရတယ်)" },
+      birthday: { label: "Birthday", tag: "Happy Birthday", icon: "🎂", doneIcon: "🎉", hold: "ဆုတောင်းရင်း ကိတ်ကို ၃ စက္ကန့် ဖိထားပါ", done: "ဆုတောင်းတွေ ပြည့်ပါစေ 🎂 (ထပ်နှိပ်ရင် ပြန်ကြည့်လို့ရတယ်)" },
+      anniversary: { label: "Anniversary", tag: "Happy Anniversary", icon: "❤️", doneIcon: "💞", hold: "နှလုံးသားကို ၃ စက္ကန့် ဖိထားပါ", done: "အတူတူပဲနော် ❤️ (ထပ်နှိပ်ရင် ပြန်ကြည့်လို့ရတယ်)" }
     };
 
     const THEMES_15 = [
@@ -551,6 +627,12 @@
     const BRAND_URL_KEY = "keepsake_brand_base_url_v1";
     const SEVENTY_TWO_HOURS_MS = 72 * 60 * 60 * 1000;
 
+    const SURPRISE_DEFAULTS = {
+      makeup: "ခွင့်လွှတ်ပေးလို့ ကျေးဇူးအများကြီးပါ 🤍\nနောက်ဆို ပိုဂရုစိုက်မယ်နော်။",
+      birthday: "မွေးနေ့မှာ မင်းပျော်ရွှင်ပါစေ 🎂\nဒီနှစ်ရဲ့ ဆုတောင်းတွေ အကုန်ပြည့်ပါစေ။",
+      anniversary: "အတူရှိပေးလို့ ကျေးဇူးတင်တယ် ❤️\nနောက်နှစ်တွေလည်း အတူတူပဲနော်။"
+    };
+
     function createPreset(category = "makeup") {
       const base = CATEGORY_DEFAULTS[category] || CATEGORY_DEFAULTS.makeup;
       return {
@@ -563,6 +645,8 @@
         letter: base.letter,
         mediaType: "image",
         mediaUrl: "",
+        revealStyle: "gift",
+        surprise: SURPRISE_DEFAULTS[category] || SURPRISE_DEFAULTS.makeup,
         createdAt: Date.now(),
         questions: JSON.parse(JSON.stringify(base.questions))
       };
@@ -720,7 +804,8 @@
       document.getElementById("heroEmojiBox").textContent = t.icon;
       document.getElementById("occasionPill").textContent = cat.label;
       document.getElementById("revealTag").textContent = cat.tag;
-      document.getElementById("finalActionBtn").textContent = cat.btn;
+      document.getElementById("holdLabel").textContent = holdDone ? cat.done : cat.hold;
+      document.getElementById("holdHeart").textContent = holdDone ? cat.doneIcon : cat.icon;
 
       const helperSelect = document.getElementById("helperThemeSelect");
       if (helperSelect) helperSelect.value = t.id;
@@ -840,6 +925,7 @@
       const btnA = document.getElementById("btnAdminView");
 
       if (mode === "recipient") {
+        if (studioVisible && !aCont.classList.contains("hidden")) syncFormToAppData();
         rCont.classList.remove("hidden");
         aCont.classList.add("hidden");
         if (btnR && btnA) {
@@ -877,7 +963,9 @@
       document.getElementById("expiredScreen").classList.toggle("hidden", !isExpired);
       document.getElementById("welcomeScreen").classList.toggle("hidden", isExpired);
       document.getElementById("quizScreen").classList.add("hidden");
+      document.getElementById("giftScreen").classList.add("hidden");
       document.getElementById("revealScreen").classList.add("hidden");
+      document.getElementById("surpriseOverlay").classList.add("hidden");
       if (isExpired) return;
 
       document.getElementById("displayNickname").textContent = appData.nickname;
@@ -962,12 +1050,14 @@
         currentQIndex++;
         renderQuestion();
       } else {
-        showReveal();
+        afterQuiz();
       }
     }
 
     function showReveal() {
       document.getElementById("quizScreen").classList.add("hidden");
+      document.getElementById("giftScreen").classList.add("hidden");
+      resetHold();
       document.getElementById("revealScreen").classList.remove("hidden");
       document.getElementById("revealHeading").textContent = appData.heading;
       document.getElementById("displayLetter").textContent = appData.letter;
@@ -1012,6 +1102,364 @@
       }
     }
 
+    // ===== Form sync =====
+    function syncFormToAppData() {
+      const g = (id) => document.getElementById(id);
+      appData.nickname = g("inputNickname").value;
+      appData.sender = g("inputSender").value;
+      appData.intro = g("inputIntro").value;
+      appData.heading = g("inputHeading").value;
+      appData.letter = g("inputLetter").value;
+      appData.mediaUrl = g("inputMediaUrl").value.trim();
+      appData.surprise = g("inputSurprise").value;
+      document.getElementsByName("mediaType").forEach(r => { if (r.checked) appData.mediaType = r.value; });
+      document.getElementsByName("revealStyle").forEach(r => { if (r.checked) appData.revealStyle = r.value; });
+    }
+
+    // ===== Quick Paste =====
+    const QP_KEYS = [
+      [/^(nickname|name|နာမည်|လက်ခံသူ)$/i, "nickname"],
+      [/^(sender|from|ပို့သူ)$/i, "sender"],
+      [/^(welcome|intro|အဖွင့်စာ|အဖွင့်)$/i, "intro"],
+      [/^(heading|title|ခေါင်းစဉ်)$/i, "heading"],
+      [/^(letter|message|စာ|စာသား)$/i, "letter"],
+      [/^(media|photo|video|image|url|ဓာတ်ပုံ|ဗီဒီယို)$/i, "media"],
+      [/^(surprise|ဆုချ)$/i, "surprise"]
+    ];
+
+    function parseQuickPaste(text) {
+      const out = { questions: {} };
+      let cur = null;
+      text.replace(/\r/g, "").split("\n").forEach((raw) => {
+        const m = raw.match(/^\s*([^:：]{1,20}?)\s*[:：]\s*(.*)$/);
+        if (m) {
+          const key = m[1].trim();
+          const val = m[2].trim();
+          const qm = key.match(/^([qadQAD])\s*(\d+)$/);
+          if (qm) {
+            const t = qm[1].toLowerCase();
+            const n = Number(qm[2]);
+            if (!out.questions[n]) out.questions[n] = {};
+            out.questions[n][t] = val;
+            cur = null;
+            return;
+          }
+          const hit = QP_KEYS.find((pair) => pair[0].test(key));
+          if (hit) {
+            out[hit[1]] = val;
+            cur = hit[1];
+            return;
+          }
+        }
+        if (cur && ["letter", "surprise", "intro"].includes(cur)) {
+          out[cur] += "\n" + raw;
+        }
+      });
+      Object.keys(out).forEach((k) => { if (typeof out[k] === "string") out[k] = out[k].trim(); });
+      return out;
+    }
+
+    function applyQuickPaste() {
+      const text = document.getElementById("quickPasteInput").value;
+      if (!text.trim()) { showToast("Quick Paste ထဲ စာသား အရင်ထည့်ပါ။"); return; }
+      syncFormToAppData();
+      const d = parseQuickPaste(text);
+      let filled = 0;
+      if (d.nickname) { appData.nickname = d.nickname; filled++; }
+      if (d.sender) { appData.sender = d.sender; filled++; }
+      if (d.intro && !/^auto$/i.test(d.intro)) { appData.intro = d.intro; filled++; }
+      if (d.heading) { appData.heading = d.heading; filled++; }
+      if (d.letter) { appData.letter = d.letter; filled++; }
+      if (d.surprise) { appData.surprise = d.surprise; filled++; }
+      if (d.media) {
+        appData.mediaUrl = d.media;
+        appData.mediaType = /youtu|\.mp4|\.webm|\.mov/i.test(d.media) ? "video" : "image";
+        filled++;
+      }
+      const nums = Object.keys(d.questions).map(Number).sort((a, b) => a - b);
+      const qs = [];
+      nums.forEach((n) => {
+        const q = d.questions[n];
+        if (!q.q) return;
+        const parts = (q.a || "").split("|");
+        const ans = (parts[0] || "").trim();
+        const fb = parts.slice(1).join("|").trim();
+        qs.push({
+          q: q.q,
+          options: [
+            { text: ans || "ဟုတ်ကဲ့ 🤍", feedback: fb },
+            { text: (q.d || "").trim() || "မလုပ်ဘူး 😤", feedback: "", dodge: true }
+          ]
+        });
+      });
+      if (qs.length) { appData.questions = qs; filled += qs.length; }
+      populateAdminForm();
+      showToast(filled ? `ဖြည့်ပြီးပါပြီ (${filled} ခု)` : "ဘာမှ မတွေ့ပါ၊ Nickname: ... ပုံစံအတိုင်း ရေးပါ။");
+    }
+
+    function fillQuickExample() {
+      document.getElementById("quickPasteInput").value = [
+        "Nickname: ငယ်လေး",
+        "Sender: ကိုယ်",
+        "Welcome: Auto",
+        "Q1: ကိုယ့်ကို နည်းနည်းလောက် ပြန်နားထောင်ပေးမလား?",
+        "A1: နားထောင်ပေးမယ် 🤍 | အချိန်ပေးလို့ ကျေးဇူးအများကြီးတင်တယ်။",
+        "D1: မနားထောင်ဘူး 😤",
+        "Q2: ကိုယ့်ကို ခွင့်လွှတ်ပေးနိုင်မလား?",
+        "A2: ခွင့်လွှတ်မယ် 🥹 | ကိုယ် ပိုကောင်းအောင် ကြိုးစားမယ်။",
+        "D2: မလွှတ်ဘူး 🙈",
+        "Heading: ကိုယ် တကယ်တောင်းပန်ပါတယ်နော်",
+        "Letter: စကားလုံးတွေထက် ပိုသေချာအောင် ဒီစာလေး ရေးထားတယ်။",
+        "စိတ်ထဲ နည်းနည်းလေးပဲဖြစ်ဖြစ် ပေါ့သွားရင် ကျေနပ်ပြီ။",
+        "Surprise: ခွင့်လွှတ်ပေးလို့ ကျေးဇူးအများကြီးပါ 🤍",
+        "Media: https://youtu.be/xxxxxxxxxxx"
+      ].join("\n");
+    }
+
+    // ===== Vibrate helper =====
+    function buzz(pattern) {
+      try { if (navigator.vibrate) navigator.vibrate(pattern); } catch (e) { /* ignore */ }
+    }
+
+    // ===== Gift / Scratch stage =====
+    let giftTaps = 0;
+    let giftOpening = false;
+    let scratchDone = false;
+    let scratchDrawing = false;
+    let scratchLastCheck = 0;
+
+    function afterQuiz() {
+      const style = appData.revealStyle || "gift";
+      if (style === "none") { showReveal(); return; }
+      document.getElementById("quizScreen").classList.add("hidden");
+      document.getElementById("giftScreen").classList.remove("hidden");
+      if (style === "scratch") initScratch(); else initGift();
+    }
+
+    function initGift() {
+      document.getElementById("scratchWrap").classList.add("hidden");
+      const wrap = document.getElementById("giftBoxWrap");
+      wrap.classList.remove("hidden");
+      wrap.classList.remove("open");
+      giftTaps = 0;
+      giftOpening = false;
+      document.getElementById("giftHint").textContent = "လက်ဆောင်ဘူးကို ၃ ချက် နှိပ်ပါ (0/3)";
+    }
+
+    function tapGift() {
+      if (giftOpening) return;
+      giftTaps++;
+      const btn = document.getElementById("giftBtn");
+      btn.classList.remove("gift-shake");
+      void btn.offsetWidth;
+      btn.classList.add("gift-shake");
+      buzz(18);
+      document.getElementById("giftHint").textContent = `လက်ဆောင်ဘူးကို ၃ ချက် နှိပ်ပါ (${Math.min(giftTaps, 3)}/3)`;
+      if (giftTaps >= 3) {
+        giftOpening = true;
+        document.getElementById("giftBoxWrap").classList.add("open");
+        buzz([40, 30, 90]);
+        setTimeout(showReveal, 950);
+      }
+    }
+
+    function initScratch() {
+      document.getElementById("giftBoxWrap").classList.add("hidden");
+      document.getElementById("scratchWrap").classList.remove("hidden");
+      scratchDone = false;
+      scratchDrawing = false;
+      const c = document.getElementById("scratchCanvas");
+      const dpr = window.devicePixelRatio || 1;
+      const rect = c.getBoundingClientRect();
+      c.width = Math.max(1, Math.round(rect.width * dpr));
+      c.height = Math.max(1, Math.round(rect.height * dpr));
+      c.style.transition = "none";
+      c.style.opacity = "1";
+      const ctx = c.getContext("2d", { willReadFrequently: true });
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.globalCompositeOperation = "source-over";
+      const cs = getComputedStyle(document.documentElement);
+      const g = ctx.createLinearGradient(0, 0, rect.width, rect.height);
+      g.addColorStop(0, (cs.getPropertyValue("--accent-from") || "#888").trim());
+      g.addColorStop(1, (cs.getPropertyValue("--accent-to") || "#bbb").trim());
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, rect.width, rect.height);
+      ctx.fillStyle = "rgba(255,255,255,0.88)";
+      ctx.font = "600 15px 'Noto Sans Myanmar', sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText("✨ ပွတ်ကြည့်ပါ ✨", rect.width / 2, rect.height / 2);
+
+      if (!c.dataset.bound) {
+        c.dataset.bound = "1";
+        c.addEventListener("pointerdown", (e) => {
+          e.preventDefault();
+          scratchDrawing = true;
+          try { c.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
+          scratchAt(e);
+        });
+        c.addEventListener("pointermove", (e) => { if (scratchDrawing) scratchAt(e); });
+        const stop = () => { scratchDrawing = false; checkScratch(); };
+        c.addEventListener("pointerup", stop);
+        c.addEventListener("pointercancel", stop);
+      }
+    }
+
+    function scratchAt(e) {
+      if (scratchDone) return;
+      const c = document.getElementById("scratchCanvas");
+      const ctx = c.getContext("2d");
+      const rect = c.getBoundingClientRect();
+      ctx.globalCompositeOperation = "destination-out";
+      ctx.beginPath();
+      ctx.arc(e.clientX - rect.left, e.clientY - rect.top, 20, 0, Math.PI * 2);
+      ctx.fill();
+      const now = performance.now();
+      if (now - scratchLastCheck > 160) {
+        scratchLastCheck = now;
+        checkScratch();
+      }
+    }
+
+    function checkScratch() {
+      if (scratchDone) return;
+      const c = document.getElementById("scratchCanvas");
+      const ctx = c.getContext("2d", { willReadFrequently: true });
+      let data;
+      try { data = ctx.getImageData(0, 0, c.width, c.height).data; } catch (e) { return; }
+      let total = 0;
+      let cleared = 0;
+      const step = 8;
+      for (let y = 0; y < c.height; y += step) {
+        for (let x = 0; x < c.width; x += step) {
+          total++;
+          if (data[(y * c.width + x) * 4 + 3] < 24) cleared++;
+        }
+      }
+      if (total && cleared / total > 0.5) {
+        scratchDone = true;
+        scratchDrawing = false;
+        c.style.transition = "opacity 0.5s ease";
+        c.style.opacity = "0";
+        buzz([40, 30, 90]);
+        setTimeout(showReveal, 650);
+      }
+    }
+
+    // ===== Hold-to-forgive =====
+    const HOLD_MS = 3000;
+    const RING_LEN = 2 * Math.PI * 44;
+    let holding = false;
+    let holdDone = false;
+    let holdStart = 0;
+    let holdProgress = 0;
+    let holdRaf = null;
+    let holdVibe = null;
+
+    function setHoldVisual(p) {
+      document.getElementById("holdRing").style.strokeDashoffset = String(RING_LEN * (1 - p));
+      document.getElementById("holdHeart").style.transform = `scale(${1 + 0.65 * p})`;
+    }
+
+    function resetHold() {
+      holding = false;
+      holdDone = false;
+      holdProgress = 0;
+      if (holdRaf) cancelAnimationFrame(holdRaf);
+      if (holdVibe) clearInterval(holdVibe);
+      holdRaf = null;
+      holdVibe = null;
+      setHoldVisual(0);
+      const cat = CATEGORIES[getTheme(appData.themeId).category] || CATEGORIES.makeup;
+      document.getElementById("holdLabel").textContent = cat.hold;
+      document.getElementById("holdHeart").textContent = cat.icon;
+    }
+
+    function holdTick(now) {
+      if (!holding) return;
+      holdProgress = Math.min(1, (now - holdStart) / HOLD_MS);
+      setHoldVisual(holdProgress);
+      if (holdProgress >= 1) { finishHold(); return; }
+      holdRaf = requestAnimationFrame(holdTick);
+    }
+
+    function startHold(e) {
+      if (e && e.preventDefault) e.preventDefault();
+      if (holding) return;
+      if (holdDone) { showSurprise(); return; }
+      holding = true;
+      holdStart = performance.now();
+      holdProgress = 0;
+      buzz(12);
+      holdVibe = setInterval(() => buzz(8 + Math.round(holdProgress * 22)), 320);
+      holdRaf = requestAnimationFrame(holdTick);
+    }
+
+    function cancelHold() {
+      if (!holding) return;
+      holding = false;
+      if (holdRaf) cancelAnimationFrame(holdRaf);
+      if (holdVibe) clearInterval(holdVibe);
+      holdRaf = null;
+      holdVibe = null;
+      buzz(0);
+      const unwind = () => {
+        if (holding || holdDone) return;
+        holdProgress -= 0.07;
+        if (holdProgress <= 0) { holdProgress = 0; setHoldVisual(0); return; }
+        setHoldVisual(holdProgress);
+        requestAnimationFrame(unwind);
+      };
+      unwind();
+    }
+
+    function finishHold() {
+      holding = false;
+      holdDone = true;
+      if (holdVibe) clearInterval(holdVibe);
+      holdVibe = null;
+      holdRaf = null;
+      setHoldVisual(1);
+      const cat = CATEGORIES[getTheme(appData.themeId).category] || CATEGORIES.makeup;
+      document.getElementById("holdHeart").textContent = cat.doneIcon;
+      document.getElementById("holdLabel").textContent = cat.done;
+      buzz([60, 40, 140]);
+      showSurprise();
+    }
+
+    function showSurprise() {
+      const fallback = SURPRISE_DEFAULTS[appData.category] || "🤍";
+      document.getElementById("surpriseText").textContent = (appData.surprise || "").trim() || fallback;
+      document.getElementById("surpriseOverlay").classList.remove("hidden");
+      if (typeof confetti === "function") {
+        const base = { particleCount: 90, spread: 100, startVelocity: 38, origin: { y: 0.6 } };
+        try {
+          const heart = confetti.shapeFromText({ text: "💖", scalar: 2 });
+          confetti({ ...base, shapes: [heart], scalar: 2 });
+        } catch (e) {
+          confetti(base);
+        }
+        confetti({ particleCount: 70, spread: 70, origin: { y: 0.65 } });
+      }
+    }
+
+    function closeSurprise() {
+      document.getElementById("surpriseOverlay").classList.add("hidden");
+    }
+
+    function initHoldButton() {
+      const btn = document.getElementById("holdBtn");
+      btn.addEventListener("pointerdown", startHold);
+      ["pointerup", "pointerleave", "pointercancel"].forEach((ev) => btn.addEventListener(ev, cancelHold));
+      btn.addEventListener("contextmenu", (e) => e.preventDefault());
+      btn.addEventListener("keydown", (e) => {
+        if ((e.key === " " || e.key === "Enter") && !e.repeat) startHold(e);
+      });
+      btn.addEventListener("keyup", (e) => {
+        if (e.key === " " || e.key === "Enter") cancelHold();
+      });
+    }
+
     function populateAdminForm() {
       try {
         document.getElementById("inputBaseUrl").value = localStorage.getItem(BRAND_URL_KEY) || "";
@@ -1025,6 +1473,8 @@
       document.getElementById("inputLetter").value = appData.letter;
       document.getElementById("inputMediaUrl").value = appData.mediaUrl || "";
       document.getElementsByName("mediaType").forEach(r => { r.checked = (r.value === appData.mediaType); });
+      document.getElementsByName("revealStyle").forEach(r => { r.checked = (r.value === (appData.revealStyle || "gift")); });
+      document.getElementById("inputSurprise").value = appData.surprise || "";
       renderAdminQuestions();
     }
 
@@ -1240,13 +1690,7 @@
         const theme = getTheme(appData.themeId);
         appData.themeId = theme.id;
         appData.category = theme.category;
-        appData.nickname = document.getElementById("inputNickname").value;
-        appData.sender = document.getElementById("inputSender").value;
-        appData.intro = document.getElementById("inputIntro").value;
-        appData.heading = document.getElementById("inputHeading").value;
-        appData.letter = document.getElementById("inputLetter").value;
-        appData.mediaUrl = document.getElementById("inputMediaUrl").value.trim();
-        document.getElementsByName("mediaType").forEach(r => { if (r.checked) appData.mediaType = r.value; });
+        syncFormToAppData();
         appData.createdAt = Date.now();
 
         const id = randomShortId(6);
@@ -1442,6 +1886,7 @@
       }
     }
 
+    initHoldButton();
     bootstrap();
   </script>
 </body>

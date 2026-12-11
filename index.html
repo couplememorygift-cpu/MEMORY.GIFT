@@ -4,6 +4,14 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Keepsake — Private Memory Edition</title>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <meta name="theme-color" content="#1c1c1c" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Keepsake" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+  <link rel="icon" type="image/png" href="icon-192.png" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.2/dist/confetti.browser.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -482,6 +490,11 @@
           <label class="st-h burmese-text">Brand Base URL</label>
           <input id="inputBaseUrl" type="url" placeholder="https://brand-studio.github.io/keepsake/" class="st-input" style="font-family: ui-monospace, monospace; font-size: 12px;" />
           <p class="text-[11px] st-sub burmese-text">ဗလာထားရင် လက်ရှိ ဖွင့်ထားတဲ့ URL ကို သုံးမယ်။ Brand နာမည်နဲ့ GitHub account သစ်ဖွင့်ထားရင် အဲ့ဒီ URL ထည့်ပါ။</p>
+        </div>
+        <div class="st-card space-y-2">
+          <span class="st-h burmese-text">📲 App အဖြစ် Install</span>
+          <p id="installHint" class="text-[11px] st-sub burmese-text"></p>
+          <button id="installBtn" type="button" onclick="installApp()" class="hidden st-btn dark w-full burmese-text">Install လုပ်မယ်</button>
         </div>
         <button type="button" onclick="logoutAdmin()" class="st-btn gray w-full">Logout</button>
       </section>
@@ -1983,6 +1996,62 @@
       }
     }
 
+    // ===== PWA =====
+    let deferredInstall = null;
+
+    function isStandalone() {
+      return (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || window.navigator.standalone === true;
+    }
+
+    function setInstallHint() {
+      const hint = document.getElementById("installHint");
+      const btn = document.getElementById("installBtn");
+      if (!hint || !btn) return;
+      const ua = navigator.userAgent || "";
+      const isIOS = /iphone|ipad|ipod/i.test(ua);
+      if (isStandalone()) {
+        hint.textContent = "App အဖြစ် Install လုပ်ပြီးသား ဖြစ်ပါတယ်။ ✅";
+        btn.classList.add("hidden");
+      } else if (deferredInstall) {
+        hint.textContent = "Home screen ပေါ်မှာ app အိုင်ကွန်နဲ့ တိုက်ရိုက်ဖွင့်လို့ရမယ်။";
+        btn.classList.remove("hidden");
+      } else if (isIOS) {
+        hint.textContent = "iPhone: Safari မှာ ဖွင့်ပြီး Share ခလုတ် ➜ Add to Home Screen ကို နှိပ်ပါ။";
+        btn.classList.add("hidden");
+      } else {
+        hint.textContent = "Chrome ရဲ့ ⋮ menu ➜ Install app (သို့) Add to Home screen ကို နှိပ်ပါ။ ခလုတ်မပေါ်သေးရင် စာမျက်နှာကို ခဏသုံးပြီး ပြန်ကြည့်ပါ။";
+        btn.classList.add("hidden");
+      }
+    }
+
+    async function installApp() {
+      if (!deferredInstall) { setInstallHint(); return; }
+      deferredInstall.prompt();
+      try { await deferredInstall.userChoice; } catch (e) { /* ignore */ }
+      deferredInstall = null;
+      setInstallHint();
+    }
+
+    function initPwa() {
+      // Never show the browser's own install prompt to recipients; only the admin Settings button uses it.
+      window.addEventListener("beforeinstallprompt", (e) => {
+        e.preventDefault();
+        deferredInstall = e;
+        setInstallHint();
+      });
+      window.addEventListener("appinstalled", () => {
+        deferredInstall = null;
+        setInstallHint();
+      });
+      setInstallHint();
+      if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) {
+        window.addEventListener("load", () => {
+          navigator.serviceWorker.register("sw.js").catch(() => { /* offline support is optional */ });
+        });
+      }
+    }
+
+    initPwa();
     initHoldButton();
     bootstrap();
   </script>

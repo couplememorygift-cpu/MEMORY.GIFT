@@ -96,6 +96,8 @@
       to { opacity: 1; transform: translateY(0); }
     }
 
+    .opt-selected { background-color: transparent !important; background-image: linear-gradient(135deg, var(--accent-from), var(--accent-to)) !important; color: #ffffff !important; border-color: transparent !important; box-shadow: 0 10px 24px -10px rgba(0,0,0,0.45), 0 0 0 3px var(--accent-border) !important; transform: scale(1.02); transition: transform 0.15s ease, box-shadow 0.15s ease; }
+    .opt-dim { opacity: 0.45; }
     .hold-btn { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; touch-action: none; -webkit-tap-highlight-color: transparent; }
     @keyframes heartbeat { 0%,100% { transform: scale(1); } 25% { transform: scale(1.18); } 50% { transform: scale(1); } 75% { transform: scale(1.12); } }
     .heartbeat { animation: heartbeat 1.1s ease-in-out infinite; display: inline-block; }
@@ -1074,10 +1076,22 @@
           btn.addEventListener("touchstart", dodgeHandler, { passive: false });
         } else {
           btn.onclick = () => {
+            // Make the chosen answer unmistakable: highlight it, dim the rest.
+            container.querySelectorAll("button").forEach((b) => {
+              b.classList.remove("opt-selected");
+              b.classList.add("opt-dim");
+              b.setAttribute("aria-pressed", "false");
+            });
+            btn.classList.remove("opt-dim");
+            btn.classList.add("opt-selected");
+            btn.setAttribute("aria-pressed", "true");
+            buzz(10);
             document.getElementById("feedbackText").textContent = opt.feedback || "🤍";
-            document.getElementById("feedbackBox").classList.remove("hidden");
+            const fb = document.getElementById("feedbackBox");
+            fb.classList.remove("hidden");
             document.getElementById("nextQuestionBtn").textContent =
               currentQIndex === total - 1 ? "စာဖတ်ကြည့်မယ်" : "နောက်မေးခွန်း →";
+            try { fb.scrollIntoView({ behavior: "smooth", block: "nearest" }); } catch (e) { /* ignore */ }
           };
         }
         container.appendChild(btn);

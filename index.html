@@ -399,6 +399,13 @@
           <button type="button" onclick="showAdminTab('theme')" class="st-btn dark" style="padding:9px 15px;font-size:12px">Change</button>
         </div>
 
+        <div class="space-y-2">
+          <label class="st-btn dark w-full burmese-text" style="cursor:pointer; font-size:12.5px; padding:13px;">🖼 ကိုယ့်ပုံ ထည့်ပြီး Theme အလိုအလျောက် ပြောင်းမယ်
+            <input type="file" accept="image/*" class="hidden" onchange="pickBgImage(this)" />
+          </label>
+          <p class="text-[11px] st-sub burmese-text">ပုံထဲက အရောင်ကို ယူပြီး နောက်ခံပုံ၊ ခလုတ်အရောင်၊ card အဖြူ/အနက် အကုန် အလိုအလျောက် ရွေးပေးမယ်။ ပြင်ချင်ရင် Theme tab မှာ ပြင်လို့ရတယ်။</p>
+        </div>
+
         <details class="st-card">
           <summary class="st-h burmese-text" style="cursor:pointer">⚡ Quick Paste (တစ်ခါတည်း Paste လုပ်ပြီး အကုန်ဖြည့်)</summary>
           <div class="space-y-2.5 mt-3">
@@ -454,6 +461,14 @@
             <label><input type="radio" name="mediaType" value="video" /><span>ဗီဒီယို / YouTube</span></label>
           </div>
           <input id="inputMediaUrl" type="url" placeholder="https://youtu.be/...?t=65 သို့မဟုတ် https://..." class="st-input" />
+          <img id="mediaUploadThumb" alt="Memory photo" class="hidden w-full rounded-2xl" style="max-height:170px; object-fit:cover; border:1px solid #d6d6da;" />
+          <div class="flex gap-2">
+            <label class="st-btn gray flex-1 burmese-text" style="cursor:pointer; font-size:12px; padding:11px;">📷 ဖုန်း/ကွန်ပျူတာထဲက ပုံ ရွေးမယ်
+              <input type="file" accept="image/*" class="hidden" onchange="pickMediaImage(this)" />
+            </label>
+            <button type="button" id="mediaUploadRemove" onclick="removeMediaUpload()" class="hidden st-btn gray" style="font-size:12px; padding:11px 16px;">ဖယ်ရှား</button>
+          </div>
+          <p class="text-[11px] st-sub burmese-text">ပုံရွေးရင် အပေါ်က link ထက် ဒီပုံကို သုံးမယ်။ ဗီဒီယိုကတော့ YouTube/MP4 link ပဲ ရတယ်။</p>
         </div>
 
         <div class="st-card space-y-3">
@@ -512,6 +527,30 @@
         <div id="categoryTabs" class="seg"></div>
         <div id="themeCardsGrid" class="grid grid-cols-2 gap-3"></div>
         <p id="themePreviewDesc" class="text-xs st-sub burmese-text"></p>
+
+        <div class="st-card space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <span class="st-h burmese-text">🖼 ကိုယ့်ပုံကို နောက်ခံ လုပ်မယ်</span>
+            <label class="opt-toggle" style="margin:0"><input type="checkbox" id="customBgEnabled" onchange="onCustomBgChange()" /> သုံးမယ်</label>
+          </div>
+          <img id="customBgThumb" alt="Background preview" class="hidden w-full rounded-2xl" style="max-height:200px; object-fit:cover; border:1px solid #d6d6da;" />
+          <div class="flex gap-2">
+            <label class="st-btn gray flex-1 burmese-text" style="cursor:pointer; font-size:12px; padding:11px;">📷 ပုံ ရွေးမယ်
+              <input type="file" accept="image/*" class="hidden" onchange="pickBgImage(this)" />
+            </label>
+            <button type="button" id="customBgRemove" onclick="removeBgImage()" class="hidden st-btn gray" style="font-size:12px; padding:11px 16px;">ဖယ်ရှား</button>
+          </div>
+          <div class="seg">
+            <label><input type="radio" name="customCard" value="light" checked onchange="onCustomBgChange()" /><span>Card အဖြူ</span></label>
+            <label><input type="radio" name="customCard" value="dark" onchange="onCustomBgChange()" /><span>Card အနက်</span></label>
+          </div>
+          <div class="flex items-center justify-between gap-3">
+            <span class="st-label burmese-text" style="margin:0">ခလုတ်/စာလုံး အရောင်</span>
+            <input type="color" id="customAccent" value="#d86c88" onchange="onCustomBgChange()" style="width:46px; height:34px; border:0; background:none; padding:0;" />
+          </div>
+          <p class="text-[11px] st-sub burmese-text">ဒေါင်လိုက်ပုံ (portrait) က ဖုန်းမှာ အလှဆုံးပါ။ ပုံကို အလိုအလျောက် ချုံ့ပေးတယ်။ ရွေးပြီးရင် အပေါ်ညာက 👁 နဲ့ ကြည့်ပါ။</p>
+        </div>
+
         <button type="button" onclick="showAdminTab('create')" class="st-btn dark w-full burmese-text">ဒီ Theme နဲ့ ဆက်လုပ်မယ်</button>
       </section>
 
@@ -3235,6 +3274,8 @@ var qrcode = function() {
 
       const descEl = document.getElementById("themePreviewDesc");
       if (descEl) descEl.textContent = `${cat.label} • ${t.name} — ${t.desc}`;
+
+      applyCustomOverrides();
     }
 
 
@@ -3282,8 +3323,10 @@ var qrcode = function() {
       const first = THEMES_15.find(t => t.category === category);
       appData.category = category;
       if (first) appData.themeId = first.id;
+      if (appData.customStyle) appData.customStyle.enabled = false;
       applyTheme(appData.themeId);
       renderAdminThemePicker();
+      updateCustomBgUi();
       updateHeroTheme();
     }
 
@@ -3293,8 +3336,10 @@ var qrcode = function() {
       appData.category = t.category;
       appData.themeId = t.id;
       activeAdminCategory = t.category;
+      if (appData.customStyle) appData.customStyle.enabled = false;
       applyTheme(t.id);
       renderAdminThemePicker();
+      updateCustomBgUi();
       updateHeroTheme();
     }
 
@@ -3473,8 +3518,9 @@ var qrcode = function() {
 
       const mediaWrapper = document.getElementById("mediaWrapper");
       mediaWrapper.innerHTML = "";
-      const rawUrl = (appData.mediaUrl || "").trim();
-      const yt = parseYouTube(rawUrl);
+      const upload = appData.mediaUpload || "";
+      const rawUrl = upload || (appData.mediaUrl || "").trim();
+      const yt = upload ? { id: "", start: 0 } : parseYouTube(rawUrl);
 
       mediaWrapper.classList.toggle("hidden", !rawUrl);
       if (!rawUrl) {
@@ -3495,7 +3541,7 @@ var qrcode = function() {
             ></iframe>
           </div>
         `;
-      } else if (appData.mediaType === "video") {
+      } else if (!upload && appData.mediaType === "video") {
         mediaWrapper.innerHTML = `<video src="${escapeAttr(rawUrl)}" controls playsinline class="w-full max-h-72 object-cover"></video>`;
       } else {
         mediaWrapper.innerHTML = `<img src="${escapeAttr(rawUrl)}" alt="Memory" class="w-full max-h-72 object-cover" />`;
@@ -3887,7 +3933,7 @@ var qrcode = function() {
       document.querySelectorAll("[data-admin-tab]").forEach((el) => el.classList.toggle("hidden", el.dataset.adminTab !== tab));
       document.querySelectorAll("[data-dock]").forEach((el) => el.classList.toggle("active", el.dataset.dock === tab));
       document.getElementById("adminPageTitle").textContent = ADMIN_TABS[tab];
-      if (tab === "theme") renderAdminThemePicker();
+      if (tab === "theme") { renderAdminThemePicker(); updateCustomBgUi(); }
       if (tab === "links") renderRecentLinks();
       if (tab === "create") updateHeroTheme();
       window.scrollTo({ top: 0 });
@@ -3897,12 +3943,13 @@ var qrcode = function() {
       const t = getTheme(appData.themeId);
       const cat = CATEGORIES[t.category] || CATEGORIES.makeup;
       const sw = document.getElementById("heroSwatch");
+      const custom = appData.customStyle && appData.customStyle.enabled && appData.bgImageData;
       if (sw) {
-        sw.style.backgroundColor = t.bgColor;
-        sw.style.backgroundImage = t.bgImage;
+        sw.style.backgroundColor = custom ? appData.customStyle.accent || "#888" : t.bgColor;
+        sw.style.backgroundImage = custom ? `url("${appData.bgImageData}")` : t.bgImage;
       }
-      document.getElementById("heroThemeName").textContent = `${t.icon} ${t.name}`;
-      document.getElementById("heroThemeCat").textContent = cat.label;
+      document.getElementById("heroThemeName").textContent = custom ? "🖼 ကိုယ့်ပုံ Theme" : `${t.icon} ${t.name}`;
+      document.getElementById("heroThemeCat").textContent = custom ? `${cat.label} · Auto colours` : cat.label;
     }
 
     function populateAdminForm() {
@@ -3922,6 +3969,8 @@ var qrcode = function() {
       document.getElementById("inputSurprise").value = appData.surprise || "";
       renderAdminQuestions();
       updateHeroTheme();
+      updateCustomBgUi();
+      updateMediaUploadUi();
     }
 
 
@@ -4156,6 +4205,7 @@ var qrcode = function() {
           const token = await getIdToken();
           const res = await fetch(`${dbBase()}/gifts/${encodeURIComponent(id)}.json?auth=${encodeURIComponent(token)}`, { method: "DELETE" });
           if (!res.ok) throw new Error(`ဖျက်လို့မရပါ (${res.status}) — Firebase Rules အသစ်ကို Publish လုပ်ထားလား စစ်ပါ`);
+          fetch(`${dbBase()}/giftImages/${encodeURIComponent(id)}.json?auth=${encodeURIComponent(token)}`, { method: "DELETE" }).catch(() => { /* best effort */ });
         }
         const map = readLocalMap();
         delete map[id];
@@ -4199,8 +4249,23 @@ var qrcode = function() {
         delete payload.firstViewedAt;
         delete payload.answers;
         delete payload.progress;
+        const bgData = payload.bgImageData;
+        const mediaData = payload.mediaUpload;
+        delete payload.bgImageData;
+        delete payload.mediaUpload;
+        payload.hasBgImage = Boolean(bgData && payload.customStyle && payload.customStyle.enabled);
+        payload.hasMediaUpload = Boolean(mediaData);
+        if (!payload.hasBgImage && payload.customStyle) payload.customStyle = { ...payload.customStyle, enabled: false };
         payload.resultToken = randomToken(20);
         await saveGiftRecord(id, payload);
+        if (payload.hasBgImage || payload.hasMediaUpload) {
+          try {
+            await saveGiftImages(id, { bg: payload.hasBgImage ? bgData : null, media: mediaData || null });
+          } catch (imgErr) {
+            await removeGiftSilently(id);
+            throw imgErr;
+          }
+        }
 
         const shortUrl = buildShortUrl(id);
         document.getElementById("shareUrlInput").value = shortUrl;
@@ -4401,6 +4466,9 @@ var qrcode = function() {
           return;
         }
         appData = { ...createPreset(found.category || "makeup"), ...found };
+        const imgs = await loadGiftImages(giftId, found);
+        if (imgs.bg) appData.bgImageData = imgs.bg;
+        if (imgs.media) appData.mediaUpload = imgs.media;
         giftIdCurrent = giftId;
         recordingEnabled = !isAdminSession();
         // Only a real recipient (not a logged-in admin) starts the clock.
@@ -4420,6 +4488,274 @@ var qrcode = function() {
       } else {
         switchMode("recipient");
       }
+    }
+
+    // ===== Custom images (own background / own memory photo) =====
+    function hexToRgb(h) {
+      let x = String(h || "#d86c88").replace("#", "");
+      if (x.length === 3) x = x.split("").map((c) => c + c).join("");
+      const n = parseInt(x, 16);
+      return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+    }
+
+    function rgbToHex(r, g, b) {
+      return "#" + [r, g, b].map((v) => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, "0")).join("");
+    }
+
+    function mixHex(a, b, t) {
+      const A = hexToRgb(a);
+      const B = hexToRgb(b);
+      return rgbToHex(A[0] + (B[0] - A[0]) * t, A[1] + (B[1] - A[1]) * t, A[2] + (B[2] - A[2]) * t);
+    }
+
+    function applyCustomOverrides() {
+      const cs = appData.customStyle;
+      if (!cs || !cs.enabled || !appData.bgImageData) return;
+      const root = document.documentElement.style;
+      const dark = cs.card === "dark";
+      const a1 = cs.accent || "#d86c88";
+      root.setProperty("--page-bg-image", `url("${appData.bgImageData}")`);
+      root.setProperty("--page-bg-color", dark ? "#141316" : "#f4f4f5");
+      root.setProperty("--page-bg-size", "cover");
+      root.setProperty("--accent-from", a1);
+      root.setProperty("--accent-to", dark ? mixHex(a1, "#ffffff", 0.28) : mixHex(a1, "#000000", 0.28));
+      root.setProperty("--accent-soft", dark ? mixHex(a1, "#141316", 0.82) : mixHex(a1, "#ffffff", 0.9));
+      root.setProperty("--accent-text", dark ? mixHex(a1, "#ffffff", 0.55) : mixHex(a1, "#000000", 0.45));
+      root.setProperty("--accent-border", dark ? mixHex(a1, "#000000", 0.45) : mixHex(a1, "#ffffff", 0.6));
+      root.setProperty("--card-bg", dark ? "rgba(22,20,25,0.84)" : "rgba(255,255,255,0.88)");
+      root.setProperty("--card-border", dark ? "1px solid rgba(255,255,255,0.22)" : "1px solid rgba(0,0,0,0.1)");
+      root.setProperty("--card-ink", dark ? "#f8fafc" : "#1b1f1c");
+      root.setProperty("--card-muted", dark ? "#cbd5e1" : "#566059");
+      root.setProperty("--letter-bg", dark ? "#161518" : "#ffffff");
+      root.setProperty("--letter-ink", dark ? "#e2e8f0" : "#262c28");
+      root.setProperty("--heading-style", "normal");
+    }
+
+    // ===== Auto theme from a picture (dominant colour + light/dark) =====
+    function luminanceOf(hex) {
+      const c = hexToRgb(hex);
+      return (0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]) / 255;
+    }
+
+    // Keep the accent readable behind white button text
+    function fitAccent(hex) {
+      let h = hex;
+      for (let i = 0; i < 4; i++) {
+        const l = luminanceOf(h);
+        if (l > 0.55) h = mixHex(h, "#000000", 0.2);
+        else if (l < 0.18) h = mixHex(h, "#ffffff", 0.2);
+        else break;
+      }
+      return h;
+    }
+
+    function paletteFromPixels(d) {
+      let lumSum = 0;
+      let n = 0;
+      const bins = [];
+      for (let i = 0; i < 24; i++) bins.push({ w: 0, r: 0, g: 0, b: 0 });
+      for (let i = 0; i < d.length; i += 4) {
+        if (d[i + 3] < 200) continue;
+        const r = d[i];
+        const g = d[i + 1];
+        const b = d[i + 2];
+        lumSum += (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
+        n++;
+        const max = Math.max(r, g, b);
+        const min = Math.min(r, g, b);
+        const delta = max - min;
+        const v = max / 255;
+        const sat = max ? delta / max : 0;
+        if (delta === 0 || sat < 0.25 || v < 0.2 || v > 0.97) continue;
+        let h;
+        if (max === r) h = ((g - b) / delta) % 6;
+        else if (max === g) h = (b - r) / delta + 2;
+        else h = (r - g) / delta + 4;
+        h *= 60;
+        if (h < 0) h += 360;
+        const wgt = sat * sat * (0.5 + v);
+        const bin = bins[Math.floor(h / 15) % 24];
+        bin.w += wgt;
+        bin.r += r * wgt;
+        bin.g += g * wgt;
+        bin.b += b * wgt;
+      }
+      const avgLum = n ? lumSum / n : 0.5;
+      const dark = avgLum < 0.5;
+      let best = bins[0];
+      bins.forEach((b) => { if (b.w > best.w) best = b; });
+      let accent;
+      if (best.w > Math.max(1, n * 0.01)) accent = rgbToHex(best.r / best.w, best.g / best.w, best.b / best.w);
+      else accent = dark ? "#c9a24d" : "#4a4a52";
+      return { dark, accent: fitAccent(accent), avgLum };
+    }
+
+    function analyzeImage(dataUrl) {
+      return new Promise((resolve) => {
+        const fallback = { dark: false, accent: "#d86c88" };
+        const img = new Image();
+        setTimeout(() => resolve(fallback), 4000);
+        img.onerror = () => resolve(fallback);
+        img.onload = () => {
+          try {
+            const c = document.createElement("canvas");
+            c.width = 64;
+            c.height = 64;
+            const ctx = c.getContext("2d", { willReadFrequently: true });
+            ctx.drawImage(img, 0, 0, 64, 64);
+            resolve(paletteFromPixels(ctx.getImageData(0, 0, 64, 64).data));
+          } catch (e) {
+            resolve(fallback);
+          }
+        };
+        img.src = dataUrl;
+      });
+    }
+
+    // Resize + compress a picked photo so it stays small enough to store (JPEG data URL)
+    function readImageFile(file, maxSide, quality, maxChars) {
+      return new Promise((resolve, reject) => {
+        if (!file || !/^image\//.test(file.type || "")) { reject(new Error("not an image")); return; }
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error("read failed"));
+        reader.onload = () => {
+          const img = new Image();
+          img.onerror = () => reject(new Error("decode failed"));
+          img.onload = () => {
+            let side = maxSide;
+            let q = quality;
+            let out = "";
+            for (let i = 0; i < 8; i++) {
+              const scale = Math.min(1, side / Math.max(img.width, img.height));
+              const w = Math.max(1, Math.round(img.width * scale));
+              const h = Math.max(1, Math.round(img.height * scale));
+              const c = document.createElement("canvas");
+              c.width = w;
+              c.height = h;
+              const ctx = c.getContext("2d");
+              ctx.fillStyle = "#ffffff";
+              ctx.fillRect(0, 0, w, h);
+              ctx.drawImage(img, 0, 0, w, h);
+              out = c.toDataURL("image/jpeg", q);
+              if (out.length <= maxChars) break;
+              q = Math.max(0.45, q - 0.1);
+              side = Math.round(side * 0.85);
+            }
+            resolve(out);
+          };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function updateCustomBgUi() {
+      const cs = appData.customStyle || {};
+      const has = Boolean(appData.bgImageData);
+      const thumb = document.getElementById("customBgThumb");
+      if (!thumb) return;
+      thumb.classList.toggle("hidden", !has);
+      if (has) thumb.src = appData.bgImageData;
+      document.getElementById("customBgRemove").classList.toggle("hidden", !has);
+      document.getElementById("customBgEnabled").checked = Boolean(cs.enabled && has);
+      document.getElementsByName("customCard").forEach((r) => { r.checked = (r.value === (cs.card || "light")); });
+      document.getElementById("customAccent").value = cs.accent || "#d86c88";
+    }
+
+    function onCustomBgChange() {
+      const enabled = document.getElementById("customBgEnabled").checked;
+      if (enabled && !appData.bgImageData) {
+        document.getElementById("customBgEnabled").checked = false;
+        showToast("ပုံကို အရင်ရွေးပါ။");
+        return;
+      }
+      let card = "light";
+      document.getElementsByName("customCard").forEach((r) => { if (r.checked) card = r.value; });
+      appData.customStyle = { enabled, card, accent: document.getElementById("customAccent").value };
+    }
+
+    async function pickBgImage(input) {
+      const f = input.files && input.files[0];
+      if (!f) return;
+      try {
+        showToast("ပုံကို ချုံ့နေပါတယ်...");
+        appData.bgImageData = await readImageFile(f, 1400, 0.78, 480000);
+        const info = await analyzeImage(appData.bgImageData);
+        appData.customStyle = { enabled: true, card: info.dark ? "dark" : "light", accent: info.accent, auto: true };
+        updateCustomBgUi();
+        updateHeroTheme();
+        showToast("ပုံထဲက အရောင်နဲ့ Theme ပြောင်းပြီးပါပြီ ✅ 👁 နဲ့ ကြည့်ပါ");
+      } catch (e) {
+        showToast("ပုံဖတ်လို့မရပါ၊ တခြားပုံ (JPG/PNG) နဲ့ စမ်းပါ။");
+      }
+      input.value = "";
+    }
+
+    function removeBgImage() {
+      appData.bgImageData = null;
+      if (appData.customStyle) appData.customStyle.enabled = false;
+      updateCustomBgUi();
+    }
+
+    function updateMediaUploadUi() {
+      const thumb = document.getElementById("mediaUploadThumb");
+      if (!thumb) return;
+      const has = Boolean(appData.mediaUpload);
+      thumb.classList.toggle("hidden", !has);
+      if (has) thumb.src = appData.mediaUpload;
+      document.getElementById("mediaUploadRemove").classList.toggle("hidden", !has);
+    }
+
+    async function pickMediaImage(input) {
+      const f = input.files && input.files[0];
+      if (!f) return;
+      try {
+        showToast("ပုံကို ချုံ့နေပါတယ်...");
+        appData.mediaUpload = await readImageFile(f, 1100, 0.8, 480000);
+        updateMediaUploadUi();
+        showToast("ပုံထည့်ပြီးပါပြီ ✅");
+      } catch (e) {
+        showToast("ပုံဖတ်လို့မရပါ၊ တခြားပုံ (JPG/PNG) နဲ့ စမ်းပါ။");
+      }
+      input.value = "";
+    }
+
+    function removeMediaUpload() {
+      appData.mediaUpload = null;
+      updateMediaUploadUi();
+    }
+
+    async function saveGiftImages(id, images) {
+      if (!hasFirebase()) throw new Error("ပုံသိမ်းဖို့ Firebase ချိတ်ထားရပါမယ်။");
+      const body = {};
+      if (images.bg) body.bg = images.bg;
+      if (images.media) body.media = images.media;
+      const token = await getIdToken();
+      const res = await fetch(`${dbBase()}/giftImages/${encodeURIComponent(id)}.json?auth=${encodeURIComponent(token)}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body)
+      });
+      if (!res.ok) throw new Error(`ပုံ သိမ်းလို့မရပါ (${res.status}) — Firebase Rules မှာ giftImages ထည့်ထားလား စစ်ပါ`);
+    }
+
+    async function removeGiftSilently(id) {
+      try {
+        const token = await getIdToken();
+        await fetch(`${dbBase()}/gifts/${encodeURIComponent(id)}.json?auth=${encodeURIComponent(token)}`, { method: "DELETE" });
+        const map = readLocalMap();
+        delete map[id];
+        writeLocalMap(map);
+      } catch (e) { /* ignore */ }
+    }
+
+    async function loadGiftImages(id, rec) {
+      if (!hasFirebase() || !rec || !(rec.hasBgImage || rec.hasMediaUpload)) return {};
+      try {
+        const res = await fetch(`${dbBase()}/giftImages/${encodeURIComponent(id)}.json`);
+        if (res.ok) return (await res.json()) || {};
+      } catch (e) { /* ignore */ }
+      return {};
     }
 
     // ===== Short helpers =====

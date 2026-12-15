@@ -98,6 +98,17 @@
 
     .opt-selected { background-color: transparent !important; background-image: linear-gradient(135deg, var(--accent-from), var(--accent-to)) !important; color: #ffffff !important; border-color: transparent !important; box-shadow: 0 10px 24px -10px rgba(0,0,0,0.45), 0 0 0 3px var(--accent-border) !important; transform: scale(1.02); transition: transform 0.15s ease, box-shadow 0.15s ease; }
     .opt-dim { opacity: 0.45; }
+    .keepsake-card.lock-mode { background: linear-gradient(160deg, rgba(20,18,30,0.97), rgba(38,14,32,0.97)) !important; border: 1px solid #6b5a2e !important; color: #f3efe6 !important; }
+    .lock-title { font-family: 'Cormorant Garamond', 'Noto Sans Myanmar', serif; letter-spacing: 0.22em; color: #f5c25b; font-size: 13px; font-weight: 600; text-transform: uppercase; }
+    .lock-dot { width: 16px; height: 16px; border-radius: 999px; border: 2px solid #b8923f; background: #05060f; transition: background 0.15s ease, transform 0.15s ease; }
+    .lock-dot.on { background: #f5c25b; transform: scale(1.12); }
+    .lock-pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; max-width: 290px; margin: 0 auto; }
+    .lock-key { height: 56px; border-radius: 16px; background: #171622; border: 1.5px solid #5e4c2a; color: #ffffff; font-size: 22px; font-weight: 700; font-family: 'Cormorant Garamond', 'Plus Jakarta Sans', serif; display: flex; align-items: center; justify-content: center; user-select: none; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+    .lock-key:active { background: #272238; transform: scale(0.97); }
+    .lock-key.small { font-size: 12px; letter-spacing: 0.08em; color: #94a3b8; font-family: 'Plus Jakarta Sans', sans-serif; }
+    .lock-key.gold { color: #f5c25b; }
+    @keyframes lockshake { 0%,100% { transform: translateX(0); } 20% { transform: translateX(-10px); } 40% { transform: translateX(9px); } 60% { transform: translateX(-6px); } 80% { transform: translateX(4px); } }
+    .lock-shake { animation: lockshake 0.4s ease-in-out; }
     .res-line { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 12px; padding: 8px 0; border-bottom: 1px solid #e0e0e4; }
     .res-line:last-child { border-bottom: 0; }
     .res-answer { background: #ffffff; border-radius: 16px; padding: 12px 14px; border: 1.5px solid #d6d6da; }
@@ -238,8 +249,8 @@
     </section>
 
     <section id="giftScreen" class="hidden keepsake-card p-8 text-center fade-in">
-      <p class="text-[11px] uppercase tracking-[0.22em] mb-2" style="color: var(--accent-text)">A little something</p>
-      <h2 class="text-2xl font-semibold mb-5 burmese-text editorial-title">လက်ဆောင်လေး ရှိတယ်</h2>
+      <p id="giftKicker" class="text-[11px] uppercase tracking-[0.22em] mb-2" style="color: var(--accent-text)">A little something</p>
+      <h2 id="giftHeading" class="text-2xl font-semibold mb-5 burmese-text editorial-title">လက်ဆောင်လေး ရှိတယ်</h2>
 
       <div id="giftBoxWrap">
         <button id="giftBtn" type="button" onclick="tapGift()" class="hold-btn mx-auto block rounded-3xl" aria-label="Open gift">
@@ -267,6 +278,13 @@
         </div>
         <p class="text-xs burmese-text mt-3" style="color: var(--card-muted)">လက်ချောင်းနဲ့ ပွတ်ပြီး ဖွင့်ကြည့်ပါ ✨</p>
       </div>
+
+      <div id="lockWrap" class="hidden">
+        <p id="lockClue" class="text-sm burmese-text mb-5" style="color:#e5e0f0"></p>
+        <div id="lockDots" class="flex justify-center gap-4 mb-3"></div>
+        <p id="lockMsg" class="text-xs burmese-text mb-4" style="color:#f5c25b; min-height:18px;"></p>
+        <div id="lockPad" class="lock-pad"></div>
+      </div>
     </section>
 
     <section id="revealScreen" class="hidden keepsake-card p-7 sm:p-8 fade-in">
@@ -287,7 +305,7 @@
         </div>
       </div>
 
-      <div class="flex flex-col items-center gap-2 pt-1">
+      <div id="holdBlock" class="flex flex-col items-center gap-2 pt-1">
         <button id="holdBtn" type="button" class="hold-btn relative w-28 h-28 rounded-full themed-badge border" aria-label="Hold for 3 seconds">
           <svg viewBox="0 0 100 100" class="absolute inset-0 w-full h-full" style="transform: rotate(-90deg)">
             <circle cx="50" cy="50" r="44" fill="none" stroke="var(--accent-border)" stroke-width="6"></circle>
@@ -472,11 +490,35 @@
         </div>
 
         <div class="st-card space-y-3">
-          <span class="st-h burmese-text">စာမဖတ်ခင် ဖွင့်ရတဲ့ အဆင့်</span>
+          <span class="st-h burmese-text">စာမဖတ်ခင် ဖွင့်ရတဲ့ အဆင့် (လက်ဆောင်ရှိတယ်)</span>
           <div class="seg">
             <label><input type="radio" name="revealStyle" value="gift" checked /><span>🎁 Gift</span></label>
             <label><input type="radio" name="revealStyle" value="scratch" /><span>✨ Scratch</span></label>
+            <label><input type="radio" name="revealStyle" value="lock" /><span>🔐 Lock</span></label>
             <label><input type="radio" name="revealStyle" value="none" /><span>မထည့်</span></label>
+          </div>
+          <div class="space-y-2">
+            <label class="st-label burmese-text">🔐 Password (ဂဏန်း ၃-၆ လုံး) — Lock ရွေးမှ သုံးမယ်</label>
+            <input id="inputLockPin" type="text" inputmode="numeric" maxlength="6" placeholder="ဥပမာ 1125" class="st-input" style="letter-spacing:0.2em" />
+            <label class="st-label burmese-text">Clue စာသား (ဗလာထားရင် မူလစာ)</label>
+            <input id="inputLockClue" type="text" placeholder="Clue: ကိုယ်တို့ ပထမဆုံး တွေ့တဲ့နေ့ (ရက်/လ)" class="st-input burmese-text" />
+            <p class="text-[11px] st-sub burmese-text">Lock က ဇာတ်လမ်းပါတဲ့ ကစားနည်းလေးပါ။ အရေးကြီးတဲ့ လျှို့ဝှက်ချက်ကို ကာကွယ်တာ မဟုတ်ဘူး။</p>
+          </div>
+        </div>
+
+        <div class="st-card space-y-3">
+          <span class="st-h burmese-text">နောက်ဆုံး ၃ စက္ကန့် ဖိရတဲ့ ခလုတ်</span>
+          <div class="seg">
+            <label><input type="radio" name="holdStyle" value="auto" checked /><span>Auto</span></label>
+            <label><input type="radio" name="holdStyle" value="heart" /><span>❤️</span></label>
+            <label><input type="radio" name="holdStyle" value="cake" /><span>🎂</span></label>
+            <label><input type="radio" name="holdStyle" value="rings" /><span>💍</span></label>
+            <label><input type="radio" name="holdStyle" value="none" /><span>မထည့်</span></label>
+          </div>
+          <p class="text-[11px] st-sub burmese-text">Auto = Apologize ➜ နှလုံးသား၊ Birthday ➜ ကိတ်၊ Anniversary ➜ လက်စွပ် ၂ ကွင်း။ "မထည့်" ရွေးရင် စာအောက်မှာ ဖိရတဲ့ ခလုတ် မပါဘူး။</p>
+          <div>
+            <label class="st-label burmese-text">ခလုတ်အောက်က စာသား (ဗလာထားရင် မူလစာ)</label>
+            <input id="inputHoldLabel" type="text" class="st-input burmese-text" />
           </div>
           <div>
             <label class="st-label burmese-text">၃ စက္ကန့် ဖိပြီးရင် ပေါ်မယ့် Surprise စာ</label>
@@ -3121,6 +3163,10 @@ var qrcode = function() {
         mediaType: "image",
         mediaUrl: "",
         revealStyle: "gift",
+        holdStyle: "auto",
+        holdLabel: "",
+        lockPin: "",
+        lockClue: "",
         surprise: SURPRISE_DEFAULTS[category] || SURPRISE_DEFAULTS.makeup,
         createdAt: Date.now(),
         questions: JSON.parse(JSON.stringify(base.questions))
@@ -3269,8 +3315,7 @@ var qrcode = function() {
       document.getElementById("heroEmojiBox").textContent = t.icon;
       document.getElementById("occasionPill").textContent = cat.label;
       document.getElementById("revealTag").textContent = cat.tag;
-      document.getElementById("holdLabel").textContent = holdDone ? cat.done : cat.hold;
-      document.getElementById("holdHeart").textContent = holdDone ? cat.doneIcon : cat.icon;
+      renderHoldButton(holdDone);
 
       const descEl = document.getElementById("themePreviewDesc");
       if (descEl) descEl.textContent = `${cat.label} • ${t.name} — ${t.desc}`;
@@ -3566,6 +3611,10 @@ var qrcode = function() {
       appData.letter = g("inputLetter").value;
       appData.mediaUrl = g("inputMediaUrl").value.trim();
       appData.surprise = g("inputSurprise").value;
+      appData.holdLabel = g("inputHoldLabel").value;
+      appData.lockPin = g("inputLockPin").value.replace(/\D/g, "").slice(0, 6);
+      appData.lockClue = g("inputLockClue").value;
+      document.getElementsByName("holdStyle").forEach(r => { if (r.checked) appData.holdStyle = r.value; });
       document.getElementsByName("mediaType").forEach(r => { if (r.checked) appData.mediaType = r.value; });
       document.getElementsByName("revealStyle").forEach(r => { if (r.checked) appData.revealStyle = r.value; });
     }
@@ -3578,6 +3627,10 @@ var qrcode = function() {
       [/^(heading|title|ခေါင်းစဉ်)$/i, "heading"],
       [/^(letter|message|စာ|စာသား)$/i, "letter"],
       [/^(media|photo|video|image|url|ဓာတ်ပုံ|ဗီဒီယို)$/i, "media"],
+      [/^(pin|password|lock|passcode)$/i, "pin"],
+      [/^(clue|hint)$/i, "clue"],
+      [/^(reveal|gift)$/i, "reveal"],
+      [/^(hold|holdstyle)$/i, "hold"],
       [/^(surprise|ဆုချ)$/i, "surprise"]
     ];
 
@@ -3632,6 +3685,10 @@ var qrcode = function() {
       if (d.heading) { appData.heading = d.heading; filled++; }
       if (d.letter) { appData.letter = d.letter; filled++; }
       if (d.surprise) { appData.surprise = d.surprise; filled++; }
+      if (d.pin && /^\d{3,6}$/.test(d.pin)) { appData.lockPin = d.pin; appData.revealStyle = "lock"; filled++; }
+      if (d.clue) { appData.lockClue = d.clue; filled++; }
+      if (d.reveal && ["gift", "scratch", "lock", "none"].includes(d.reveal.toLowerCase())) { appData.revealStyle = d.reveal.toLowerCase(); filled++; }
+      if (d.hold && ["auto", "heart", "cake", "rings", "none"].includes(d.hold.toLowerCase())) { appData.holdStyle = d.hold.toLowerCase(); filled++; }
       if (d.media) {
         appData.mediaUrl = d.media;
         appData.mediaType = /youtu|\.mp4|\.webm|\.mov/i.test(d.media) ? "video" : "image";
@@ -3689,12 +3746,17 @@ var qrcode = function() {
     let scratchDrawing = false;
     let scratchLastCheck = 0;
 
+
     function afterQuiz() {
-      const style = appData.revealStyle || "gift";
+      let style = appData.revealStyle || "gift";
+      if (style === "lock" && !hasLock()) style = "gift";
       if (style === "none") { showReveal(); return; }
       document.getElementById("quizScreen").classList.add("hidden");
       document.getElementById("giftScreen").classList.remove("hidden");
-      if (style === "scratch") initScratch(); else initGift();
+      setGiftMode(style);
+      if (style === "scratch") initScratch();
+      else if (style === "lock") initLock();
+      else initGift();
     }
 
     function initGift() {
@@ -3807,6 +3869,176 @@ var qrcode = function() {
       }
     }
 
+    // ===== Hold-button designs =====
+    const HOLD_DESIGNS = {
+      heart: { hold: "စိတ်ကောက်ပြေပြီဆိုရင် နှလုံးသားကို ၃ စက္ကန့် ဖိထားပါ", done: "ကျေးဇူးတင်တယ် 🤍 (ထပ်နှိပ်ရင် ပြန်ကြည့်လို့ရတယ်)", doneIcon: "💖" },
+      cake: { hold: "ဆုတောင်းရင်း ကိတ်ကို ၃ စက္ကန့် ဖိထားပါ", done: "ဆုတောင်းတွေ ပြည့်ပါစေ 🎂 (ထပ်နှိပ်ရင် ပြန်ကြည့်လို့ရတယ်)", doneIcon: "🎉" },
+      rings: { hold: "လက်စွပ်နှစ်ကွင်းကို ၃ စက္ကန့် ဖိထားပါ", done: "အတူတူပဲနော် ❤️ (ထပ်နှိပ်ရင် ပြန်ကြည့်လို့ရတယ်)", doneIcon: "💞" }
+    };
+
+    const HOLD_SVG = {
+      cake: '<svg viewBox="0 0 64 64" class="w-14 h-14 overflow-visible"><g id="holdFlame" style="transform-origin: 32px 22px; transform: scale(0.55); opacity: 0.45;"><path d="M32 4C36 10 41 14 41 21a9 9 0 01-18 0c0-4 3-7 4-10 1 2 2 3 3 3-1-3-1-6 2-10z" fill="#ffb02e"></path></g><rect x="30" y="22" width="4" height="10" rx="1.5" style="fill: var(--accent-from)"></rect><rect x="12" y="32" width="40" height="16" rx="4" style="fill: var(--accent-from)"></rect><path d="M12 38q5 5 10 0t10 0 10 0 10 0" stroke="#ffffff" stroke-width="2.5" fill="none" opacity="0.85"></path><rect x="8" y="48" width="48" height="8" rx="3" style="fill: var(--accent-to)"></rect></svg>',
+      rings: '<svg viewBox="0 0 64 64" class="w-14 h-14 overflow-visible"><circle id="holdRingL" cx="24" cy="32" r="14" fill="none" stroke-width="5" style="stroke: var(--accent-from); transform: translateX(-16px);"></circle><circle id="holdRingR" cx="40" cy="32" r="14" fill="none" stroke-width="5" style="stroke: var(--accent-to); transform: translateX(16px);"></circle></svg>'
+    };
+
+    function effectiveHoldStyle() {
+      const st = appData.holdStyle || "auto";
+      if (st !== "auto") return st;
+      const c = getTheme(appData.themeId).category;
+      return c === "birthday" ? "cake" : c === "anniversary" ? "rings" : "heart";
+    }
+
+    function renderHoldButton(done) {
+      const st = effectiveHoldStyle();
+      const block = document.getElementById("holdBlock");
+      if (block) block.classList.toggle("hidden", st === "none");
+      if (st === "none") return;
+      const d = HOLD_DESIGNS[st];
+      const icon = document.getElementById("holdHeart");
+      if (done) {
+        icon.textContent = d.doneIcon;
+        icon.style.transform = "scale(1.25)";
+      } else if (st === "heart") {
+        icon.textContent = "🤍";
+      } else {
+        icon.innerHTML = HOLD_SVG[st];
+      }
+      const custom = (appData.holdLabel || "").trim();
+      document.getElementById("holdLabel").textContent = done ? d.done : (custom || d.hold);
+    }
+
+    // ===== Password lock (gift stage) =====
+    async function sha256Hex(text) {
+      const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+      return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, "0")).join("");
+    }
+
+    let lockEntered = "";
+    let lockBusy = false;
+    let lockKeysBound = false;
+
+    function hasLock() {
+      return Boolean(appData.lockPin || appData.lockHash);
+    }
+
+    function lockLength() {
+      return (appData.lockPin ? String(appData.lockPin).length : Number(appData.lockLen)) || 4;
+    }
+
+    async function verifyLock(entered) {
+      if (appData.lockPin) return entered === String(appData.lockPin);
+      if (appData.lockHash && giftIdCurrent) {
+        try { return (await sha256Hex(`${entered}:${giftIdCurrent}`)) === appData.lockHash; } catch (e) { return false; }
+      }
+      return false;
+    }
+
+    function setGiftMode(mode) {
+      const lock = mode === "lock";
+      document.getElementById("giftScreen").classList.toggle("lock-mode", lock);
+      const kicker = document.getElementById("giftKicker");
+      kicker.textContent = lock ? "Unlock your gift" : "A little something";
+      kicker.className = lock ? "lock-title mb-3" : "text-[11px] uppercase tracking-[0.22em] mb-2";
+      kicker.style.color = lock ? "" : "var(--accent-text)";
+      document.getElementById("giftHeading").classList.toggle("hidden", lock);
+      document.getElementById("giftBoxWrap").classList.toggle("hidden", mode !== "gift");
+      document.getElementById("scratchWrap").classList.toggle("hidden", mode !== "scratch");
+      document.getElementById("lockWrap").classList.toggle("hidden", !lock);
+    }
+
+    function buildLockPad() {
+      const pad = document.getElementById("lockPad");
+      if (pad.dataset.built) return;
+      pad.dataset.built = "1";
+      ["1", "2", "3", "4", "5", "6", "7", "8", "9", "C", "0", "B"].forEach((k) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "lock-key";
+        if (k === "C") {
+          b.classList.add("small");
+          b.textContent = "CLEAR";
+          b.onclick = lockClear;
+        } else if (k === "B") {
+          b.classList.add("gold");
+          b.setAttribute("aria-label", "Backspace");
+          b.innerHTML = '<svg class="ic" viewBox="0 0 24 24" style="width:24px;height:24px"><path d="M21 5H9l-6 7 6 7h12a1 1 0 001-1V6a1 1 0 00-1-1z"></path><path d="M16 9l-5 6M11 9l5 6"></path></svg>';
+          b.onclick = lockBack;
+        } else {
+          b.textContent = k;
+          b.onclick = () => lockPress(k);
+        }
+        pad.appendChild(b);
+      });
+    }
+
+    function renderLockDots() {
+      const n = lockLength();
+      document.getElementById("lockDots").innerHTML = Array.from({ length: n }, (_, i) => `<span class="lock-dot ${i < lockEntered.length ? "on" : ""}"></span>`).join("");
+    }
+
+    function initLock() {
+      setGiftMode("lock");
+      buildLockPad();
+      lockEntered = "";
+      lockBusy = false;
+      document.getElementById("lockClue").textContent = (appData.lockClue || "").trim() || `Clue: လျှို့ဝှက်ဂဏန်း ${lockLength()} လုံး ရိုက်ထည့်ပါ`;
+      document.getElementById("lockMsg").textContent = "";
+      renderLockDots();
+      if (!lockKeysBound) {
+        lockKeysBound = true;
+        document.addEventListener("keydown", (e) => {
+          const wrap = document.getElementById("lockWrap");
+          if (!wrap || wrap.classList.contains("hidden") || document.getElementById("giftScreen").classList.contains("hidden")) return;
+          if (/^\d$/.test(e.key)) lockPress(e.key);
+          else if (e.key === "Backspace") lockBack();
+        });
+      }
+    }
+
+    function lockPress(d) {
+      if (lockBusy || lockEntered.length >= lockLength()) return;
+      lockEntered += d;
+      buzz(8);
+      renderLockDots();
+      if (lockEntered.length === lockLength()) submitLock();
+    }
+
+    function lockBack() {
+      if (lockBusy) return;
+      lockEntered = lockEntered.slice(0, -1);
+      renderLockDots();
+    }
+
+    function lockClear() {
+      if (lockBusy) return;
+      lockEntered = "";
+      renderLockDots();
+    }
+
+    async function submitLock() {
+      lockBusy = true;
+      const ok = await verifyLock(lockEntered);
+      const msg = document.getElementById("lockMsg");
+      if (ok) {
+        msg.textContent = "ဖွင့်လိုက်ပြီ 🔓";
+        buzz([40, 30, 90]);
+        triggerConfetti();
+        setTimeout(showReveal, 900);
+      } else {
+        msg.textContent = "မှားနေပါတယ်၊ ပြန်ကြိုးစားပါ 🔒";
+        buzz([80, 40, 80]);
+        const pad = document.getElementById("lockWrap");
+        pad.classList.remove("lock-shake");
+        void pad.offsetWidth;
+        pad.classList.add("lock-shake");
+        setTimeout(() => {
+          lockEntered = "";
+          renderLockDots();
+          lockBusy = false;
+        }, 600);
+      }
+    }
+
     // ===== Hold-to-forgive =====
     const HOLD_MS = 3000;
     const RING_LEN = 2 * Math.PI * 44;
@@ -3817,10 +4049,29 @@ var qrcode = function() {
     let holdRaf = null;
     let holdVibe = null;
 
+
     function setHoldVisual(p) {
       document.getElementById("holdRing").style.strokeDashoffset = String(RING_LEN * (1 - p));
-      document.getElementById("holdHeart").style.transform = `scale(${1 + 0.65 * p})`;
+      const icon = document.getElementById("holdHeart");
+      const st = effectiveHoldStyle();
+      if (st === "cake") {
+        icon.style.transform = `scale(${1 + 0.2 * p})`;
+        const f = document.getElementById("holdFlame");
+        if (f) {
+          f.style.transform = `scale(${0.55 + 1.05 * p})`;
+          f.style.opacity = String(0.45 + 0.55 * p);
+        }
+      } else if (st === "rings") {
+        icon.style.transform = `scale(${1 + 0.15 * p})`;
+        const l = document.getElementById("holdRingL");
+        const r = document.getElementById("holdRingR");
+        if (l) l.style.transform = `translateX(${-16 * (1 - p)}px)`;
+        if (r) r.style.transform = `translateX(${16 * (1 - p)}px)`;
+      } else {
+        icon.style.transform = `scale(${1 + 0.65 * p})`;
+      }
     }
+
 
     function resetHold() {
       holding = false;
@@ -3830,10 +4081,8 @@ var qrcode = function() {
       if (holdVibe) clearInterval(holdVibe);
       holdRaf = null;
       holdVibe = null;
+      renderHoldButton(false);
       setHoldVisual(0);
-      const cat = CATEGORIES[getTheme(appData.themeId).category] || CATEGORIES.makeup;
-      document.getElementById("holdLabel").textContent = cat.hold;
-      document.getElementById("holdHeart").textContent = cat.icon;
     }
 
     function holdTick(now) {
@@ -3874,6 +4123,7 @@ var qrcode = function() {
       unwind();
     }
 
+
     function finishHold() {
       holding = false;
       holdDone = true;
@@ -3881,9 +4131,7 @@ var qrcode = function() {
       holdVibe = null;
       holdRaf = null;
       setHoldVisual(1);
-      const cat = CATEGORIES[getTheme(appData.themeId).category] || CATEGORIES.makeup;
-      document.getElementById("holdHeart").textContent = cat.doneIcon;
-      document.getElementById("holdLabel").textContent = cat.done;
+      renderHoldButton(true);
       buzz([60, 40, 140]);
       recordProgress("holdAt");
       showSurprise();
@@ -3967,6 +4215,10 @@ var qrcode = function() {
       document.getElementsByName("mediaType").forEach(r => { r.checked = (r.value === appData.mediaType); });
       document.getElementsByName("revealStyle").forEach(r => { r.checked = (r.value === (appData.revealStyle || "gift")); });
       document.getElementById("inputSurprise").value = appData.surprise || "";
+      document.getElementById("inputHoldLabel").value = appData.holdLabel || "";
+      document.getElementById("inputLockPin").value = appData.lockPin || "";
+      document.getElementById("inputLockClue").value = appData.lockClue || "";
+      document.getElementsByName("holdStyle").forEach(r => { r.checked = (r.value === (appData.holdStyle || "auto")); });
       renderAdminQuestions();
       updateHeroTheme();
       updateCustomBgUi();
@@ -4143,7 +4395,7 @@ var qrcode = function() {
       const answered = Object.keys(ans).filter((k) => ans[k]).length;
       const totalQ = (item.questions || []).length;
       const pr = item.progress || {};
-      if (pr.holdAt) return "✅ ပြီးဆုံးပြီ";
+      if (pr.holdAt || (item.holdStyle === "none" && pr.revealedAt)) return "✅ ပြီးဆုံးပြီ";
       if (pr.revealedAt) return "💌 စာဖတ်ပြီး";
       if (answered) return `💬 ဖြေပြီး ${answered}/${totalQ}`;
       return "";
@@ -4242,6 +4494,9 @@ var qrcode = function() {
         appData.themeId = theme.id;
         appData.category = theme.category;
         syncFormToAppData();
+        if (appData.revealStyle === "lock" && !/^\d{3,6}$/.test(String(appData.lockPin || ""))) {
+          throw new Error("Lock ရွေးထားရင် Password ကို ဂဏန်း ၃-၆ လုံး ထည့်ပါ။");
+        }
         appData.createdAt = Date.now();
 
         const id = randomShortId(6);
@@ -4249,6 +4504,14 @@ var qrcode = function() {
         delete payload.firstViewedAt;
         delete payload.answers;
         delete payload.progress;
+        if (payload.revealStyle === "lock" && payload.lockPin) {
+          payload.lockHash = await sha256Hex(`${payload.lockPin}:${id}`);
+          payload.lockLen = String(payload.lockPin).length;
+        } else {
+          delete payload.lockHash;
+          delete payload.lockLen;
+        }
+        delete payload.lockPin;
         const bgData = payload.bgImageData;
         const mediaData = payload.mediaUpload;
         delete payload.bgImageData;
@@ -4940,7 +5203,7 @@ var qrcode = function() {
       statusEl.innerHTML =
         line("👀 ဖွင့်ကြည့်ပြီး", rec.firstViewedAt) +
         line("💌 စာဖတ်ပြီး", pr.revealedAt) +
-        line("🤍 နှလုံးသား ၃ စက္ကန့် ဖိပြီး", pr.holdAt);
+        (rec.holdStyle === "none" ? "" : line("🤍 ဖိရတဲ့ခလုတ် ပြီးဆုံးပြီ", pr.holdAt));
 
       const ans = rec.answers || {};
       const qs = rec.questions || [];

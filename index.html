@@ -98,6 +98,27 @@
 
     .opt-selected { background-color: transparent !important; background-image: linear-gradient(135deg, var(--accent-from), var(--accent-to)) !important; color: #ffffff !important; border-color: transparent !important; box-shadow: 0 10px 24px -10px rgba(0,0,0,0.45), 0 0 0 3px var(--accent-border) !important; transform: scale(1.02); transition: transform 0.15s ease, box-shadow 0.15s ease; }
     .opt-dim { opacity: 0.45; }
+    /* ===== Welcome "open" designs: gift box + wax-seal envelope ===== */
+    .open-gift { position: relative; display: block; width: 190px; height: 190px; margin: 4px auto 0; border-radius: 30px; border: 6px solid transparent; background: linear-gradient(var(--accent-soft), var(--accent-soft)) padding-box, linear-gradient(135deg, var(--accent-from), var(--accent-to)) border-box; transform: rotate(-3deg); box-shadow: 0 22px 44px -18px rgba(0,0,0,0.4); overflow: hidden; animation: ogfloat 2.6s ease-in-out infinite; -webkit-tap-highlight-color: transparent; }
+    .og-ribbon-v { position: absolute; left: 50%; top: 0; bottom: 0; width: 34px; transform: translateX(-50%); background: linear-gradient(90deg, var(--seal-dark), var(--seal-mid) 50%, var(--seal-dark)); transition: width 0.5s ease; }
+    .og-ribbon-h { position: absolute; top: 50%; left: 0; right: 0; height: 34px; transform: translateY(-50%); background: linear-gradient(180deg, var(--seal-dark), var(--seal-mid) 50%, var(--seal-dark)); transition: height 0.5s ease; }
+    .og-knot { position: absolute; left: 50%; top: 50%; width: 64px; height: 64px; transform: translate(-50%, -50%); border-radius: 999px; background: #ffffff; border: 4px solid var(--accent-border); display: flex; align-items: center; justify-content: center; font-size: 30px; box-shadow: 0 6px 14px rgba(0,0,0,0.18); }
+    .open-gift.opening { animation: ogopen 0.7s ease forwards; }
+    .open-gift.opening .og-ribbon-v { width: 0; }
+    .open-gift.opening .og-ribbon-h { height: 0; }
+    @keyframes ogfloat { 0%,100% { transform: rotate(-3deg) translateY(0); } 50% { transform: rotate(-1deg) translateY(-7px); } }
+    @keyframes ogopen { 0% { transform: rotate(-3deg) scale(1); opacity: 1; } 25% { transform: rotate(4deg) scale(1.05); } 50% { transform: rotate(-4deg) scale(1.08); } 100% { transform: rotate(0) scale(1.35); opacity: 0; } }
+    .open-env { position: relative; border-radius: 26px; border: 3px solid var(--accent-border); background: linear-gradient(135deg, var(--accent-soft), rgba(255,255,255,0.6)); padding: 42px 16px 26px; overflow: hidden; }
+    .oe-line { position: absolute; left: 0; right: 0; top: 97px; height: 1.5px; background: var(--accent-border); transition: opacity 0.4s ease; }
+    .oe-seal { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; width: 112px; height: 112px; margin: 0 auto; border-radius: 999px; border: 0; color: #ffffff; background: radial-gradient(circle at 35% 30%, var(--seal-light), var(--seal-mid) 55%, var(--seal-dark)); box-shadow: 0 16px 30px -12px var(--seal-dark), inset 0 -6px 14px rgba(0,0,0,0.25), inset 0 4px 10px rgba(255,255,255,0.28); animation: sealpulse 2.2s ease-in-out infinite; -webkit-tap-highlight-color: transparent; }
+    .oe-seal::before { content: ""; position: absolute; inset: -7px; border-radius: 999px; border: 5px dashed var(--seal-dark); opacity: 0.85; pointer-events: none; }
+    .oe-heart { font-size: 30px; line-height: 1; }
+    .oe-open { font-size: 15px; font-weight: 700; letter-spacing: 0.14em; margin-top: 5px; }
+    .oe-label { margin-top: 30px; font-size: 14px; font-weight: 700; color: var(--accent-text); }
+    .open-env.opening .oe-seal { animation: sealpop 0.6s ease forwards; }
+    .open-env.opening .oe-line { opacity: 0; }
+    @keyframes sealpulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.05); } }
+    @keyframes sealpop { 0% { transform: scale(1); } 35% { transform: scale(1.18) rotate(-6deg); } 100% { transform: scale(0) rotate(14deg); opacity: 0; } }
     .keepsake-card.lock-mode { background: linear-gradient(160deg, rgba(20,18,30,0.97), rgba(38,14,32,0.97)) !important; border: 1px solid #6b5a2e !important; color: #f3efe6 !important; }
     .lock-title { font-family: 'Cormorant Garamond', 'Noto Sans Myanmar', serif; letter-spacing: 0.22em; color: #f5c25b; font-size: 13px; font-weight: 600; text-transform: uppercase; }
     .lock-dot { width: 16px; height: 16px; border-radius: 999px; border: 2px solid #b8923f; background: #05060f; transition: background 0.15s ease, transform 0.15s ease; }
@@ -223,9 +244,31 @@
       <h1 id="displayNickname" class="text-3xl font-semibold mb-3 burmese-text editorial-title">ငယ်လေး အတွက်...</h1>
       <p id="displayIntro" class="text-sm burmese-text mb-8 max-w-xs mx-auto"></p>
 
-      <button type="button" onclick="startQuiz()" class="w-full py-3.5 px-6 rounded-full themed-btn text-white font-semibold text-sm tracking-wide shadow-sm transition-all active:scale-[0.98] burmese-text">
-        စာအိတ်ဖွင့်မယ်
-      </button>
+      <div id="openClassic">
+        <button type="button" onclick="startQuiz()" class="w-full py-3.5 px-6 rounded-full themed-btn text-white font-semibold text-sm tracking-wide shadow-sm transition-all active:scale-[0.98] burmese-text">
+          စာအိတ်ဖွင့်မယ်
+        </button>
+      </div>
+
+      <div id="openGiftWrap" class="hidden">
+        <button type="button" id="openGift" class="open-gift" onclick="openWelcome()" aria-label="Open gift">
+          <span class="og-ribbon-v"></span>
+          <span class="og-ribbon-h"></span>
+          <span class="og-knot">🎀</span>
+        </button>
+        <p id="openGiftLabel" class="text-sm font-semibold burmese-text mt-6" style="color: var(--accent-text)"></p>
+      </div>
+
+      <div id="openSealWrap" class="hidden">
+        <div id="openSeal" class="open-env">
+          <span class="oe-line"></span>
+          <button type="button" class="oe-seal" onclick="openWelcome()" aria-label="Open envelope">
+            <span class="oe-heart">❤️</span>
+            <span class="oe-open">OPEN</span>
+          </button>
+          <p id="openSealLabel" class="oe-label burmese-text"></p>
+        </div>
+      </div>
     </section>
 
     <section id="quizScreen" class="hidden keepsake-card p-7 sm:p-8 fade-in">
@@ -450,6 +493,21 @@
         <div>
           <label class="st-label burmese-text">အဖွင့်စာ</label>
           <textarea id="inputIntro" rows="2" class="st-input"></textarea>
+        </div>
+
+        <div class="st-card space-y-3">
+          <span class="st-h burmese-text">ပထမဆုံး စာအိတ်ဖွင့်မယ့် ပုံစံ</span>
+          <div class="seg">
+            <label><input type="radio" name="openStyle" value="auto" checked /><span>Auto</span></label>
+            <label><input type="radio" name="openStyle" value="gift" /><span>🎁</span></label>
+            <label><input type="radio" name="openStyle" value="seal" /><span>💌</span></label>
+            <label><input type="radio" name="openStyle" value="button" /><span>ခလုတ်</span></label>
+          </div>
+          <p class="text-[11px] st-sub burmese-text">Auto = Birthday ➜ 🎁 လက်ဆောင်ဘူး၊ Apologize/Anniversary ➜ 💌 ဖယောင်းတံဆိပ်စာအိတ်။ အရောင်က Theme အတိုင်း လိုက်ပြောင်းမယ်။</p>
+          <div>
+            <label class="st-label burmese-text">အောက်က စာသား (ဗလာထားရင် မူလစာ)</label>
+            <input id="inputOpenLabel" type="text" class="st-input burmese-text" />
+          </div>
         </div>
 
         <div class="space-y-3">
@@ -3163,6 +3221,8 @@ var qrcode = function() {
         mediaType: "image",
         mediaUrl: "",
         revealStyle: "gift",
+        openStyle: "auto",
+        openLabel: "",
         holdStyle: "auto",
         holdLabel: "",
         lockPin: "",
@@ -3321,6 +3381,7 @@ var qrcode = function() {
       if (descEl) descEl.textContent = `${cat.label} • ${t.name} — ${t.desc}`;
 
       applyCustomOverrides();
+      updateSealVars();
     }
 
 
@@ -3453,6 +3514,7 @@ var qrcode = function() {
 
       document.getElementById("displayNickname").textContent = appData.nickname;
       document.getElementById("displayIntro").textContent = appData.intro;
+      renderWelcomeOpen();
 
       if (!started) {
         // Admin preview / not yet registered: show a full, non-running 72h.
@@ -3612,6 +3674,8 @@ var qrcode = function() {
       appData.mediaUrl = g("inputMediaUrl").value.trim();
       appData.surprise = g("inputSurprise").value;
       appData.holdLabel = g("inputHoldLabel").value;
+      appData.openLabel = g("inputOpenLabel").value;
+      document.getElementsByName("openStyle").forEach(r => { if (r.checked) appData.openStyle = r.value; });
       appData.lockPin = g("inputLockPin").value.replace(/\D/g, "").slice(0, 6);
       appData.lockClue = g("inputLockClue").value;
       document.getElementsByName("holdStyle").forEach(r => { if (r.checked) appData.holdStyle = r.value; });
@@ -3627,6 +3691,7 @@ var qrcode = function() {
       [/^(heading|title|ခေါင်းစဉ်)$/i, "heading"],
       [/^(letter|message|စာ|စာသား)$/i, "letter"],
       [/^(media|photo|video|image|url|ဓာတ်ပုံ|ဗီဒီယို)$/i, "media"],
+      [/^(open|envelope)$/i, "open"],
       [/^(pin|password|lock|passcode)$/i, "pin"],
       [/^(clue|hint)$/i, "clue"],
       [/^(reveal|gift)$/i, "reveal"],
@@ -3689,6 +3754,7 @@ var qrcode = function() {
       if (d.clue) { appData.lockClue = d.clue; filled++; }
       if (d.reveal && ["gift", "scratch", "lock", "none"].includes(d.reveal.toLowerCase())) { appData.revealStyle = d.reveal.toLowerCase(); filled++; }
       if (d.hold && ["auto", "heart", "cake", "rings", "none"].includes(d.hold.toLowerCase())) { appData.holdStyle = d.hold.toLowerCase(); filled++; }
+      if (d.open && ["auto", "gift", "seal", "button"].includes(d.open.toLowerCase())) { appData.openStyle = d.open.toLowerCase(); filled++; }
       if (d.media) {
         appData.mediaUrl = d.media;
         appData.mediaType = /youtu|\.mp4|\.webm|\.mov/i.test(d.media) ? "video" : "image";
@@ -3867,6 +3933,57 @@ var qrcode = function() {
         buzz([40, 30, 90]);
         setTimeout(showReveal, 650);
       }
+    }
+
+    // ===== Welcome "open" designs =====
+    const OPEN_LABELS = { gift: "လက်ဆောင်ကို နှိပ်ဖွင့်ပါ", seal: "ဖယောင်းတံဆိပ်ကို နှိပ်ဖွင့်ပါ" };
+
+    function hsvSat(hex) {
+      const c = hexToRgb(hex);
+      const mx = Math.max(c[0], c[1], c[2]);
+      const mn = Math.min(c[0], c[1], c[2]);
+      return mx ? (mx - mn) / mx : 0;
+    }
+
+    // Ribbon / wax-seal colours follow the current theme (picks the richer of the two accents)
+    function updateSealVars() {
+      const rs = document.documentElement.style;
+      const from = (rs.getPropertyValue("--accent-from") || "#d86c88").trim();
+      const to = (rs.getPropertyValue("--accent-to") || from).trim();
+      const score = (h) => hsvSat(h) * (1 - Math.abs(luminanceOf(h) - 0.4));
+      const base = fitAccent(score(to) > score(from) ? to : from);
+      rs.setProperty("--seal-mid", base);
+      rs.setProperty("--seal-light", mixHex(base, "#ffffff", 0.25));
+      rs.setProperty("--seal-dark", mixHex(base, "#000000", 0.4));
+    }
+
+    function effectiveOpenStyle() {
+      const st = appData.openStyle || "auto";
+      if (st !== "auto") return st;
+      return getTheme(appData.themeId).category === "birthday" ? "gift" : "seal";
+    }
+
+    function renderWelcomeOpen() {
+      const st = effectiveOpenStyle();
+      document.getElementById("openClassic").classList.toggle("hidden", st !== "button");
+      document.getElementById("openGiftWrap").classList.toggle("hidden", st !== "gift");
+      document.getElementById("openSealWrap").classList.toggle("hidden", st !== "seal");
+      document.getElementById("heroEmojiBox").classList.toggle("hidden", st !== "button");
+      document.getElementById("openGift").classList.remove("opening");
+      document.getElementById("openSeal").classList.remove("opening");
+      const custom = (appData.openLabel || "").trim();
+      document.getElementById("openGiftLabel").textContent = custom || OPEN_LABELS.gift;
+      document.getElementById("openSealLabel").textContent = custom || OPEN_LABELS.seal;
+    }
+
+    function openWelcome() {
+      const st = effectiveOpenStyle();
+      if (st === "button") { startQuiz(); return; }
+      const el = document.getElementById(st === "gift" ? "openGift" : "openSeal");
+      if (el.classList.contains("opening")) return;
+      el.classList.add("opening");
+      buzz([30, 20, 60]);
+      setTimeout(startQuiz, 650);
     }
 
     // ===== Hold-button designs =====
@@ -4216,6 +4333,8 @@ var qrcode = function() {
       document.getElementsByName("revealStyle").forEach(r => { r.checked = (r.value === (appData.revealStyle || "gift")); });
       document.getElementById("inputSurprise").value = appData.surprise || "";
       document.getElementById("inputHoldLabel").value = appData.holdLabel || "";
+      document.getElementById("inputOpenLabel").value = appData.openLabel || "";
+      document.getElementsByName("openStyle").forEach(r => { r.checked = (r.value === (appData.openStyle || "auto")); });
       document.getElementById("inputLockPin").value = appData.lockPin || "";
       document.getElementById("inputLockClue").value = appData.lockClue || "";
       document.getElementsByName("holdStyle").forEach(r => { r.checked = (r.value === (appData.holdStyle || "auto")); });

@@ -1,10 +1,10 @@
 // Keepsake service worker.
 // - App shell: network-first (so a new index.html always wins), cache as offline fallback.
-// - Allow-listed CDN assets (Tailwind, confetti, fonts): stale-while-revalidate.
+// - Fonts (the only third-party assets left): stale-while-revalidate.
 // - Everything else (Firebase, Auth APIs, YouTube, user media): never touched.
-const CACHE = "keepsake-v1";
+const CACHE = "keepsake-v2";
 const CORE = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png"];
-const CDN_HOSTS = ["cdn.tailwindcss.com", "cdn.jsdelivr.net", "fonts.googleapis.com", "fonts.gstatic.com"];
+const CDN_HOSTS = ["fonts.googleapis.com", "fonts.gstatic.com"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(

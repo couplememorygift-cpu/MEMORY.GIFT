@@ -1104,7 +1104,7 @@
       <p class="text-[11px] uppercase tracking-[0.22em] mb-2" style="color: var(--accent-text)">Unavailable</p>
       <h1 class="text-2xl font-semibold mb-2 burmese-text editorial-title">ဒီ Link ကို ရှာမတွေ့ပါ</h1>
       <p class="text-sm burmese-text" style="color: var(--card-muted)">
-        Link မှားနေတာ၊ ဖျက်လိုက်ပြီးသား၊ ဒါမှမဟုတ် ၇၂ နာရီ ကုန်သွားတာ ဖြစ်နိုင်ပါတယ်။
+        Link မှားနေတာ၊ ဖျက်လိုက်ပြီးသား၊ သက်တမ်းကုန်သွားတာ၊ ဒါမှမဟုတ် တခြားသူ ဖွင့်ပြီးသား ဖြစ်နိုင်ပါတယ်။
       </p>
     </section>
 
@@ -1290,6 +1290,7 @@
           </div>
         </div>
         <div id="resStatus" class="st-card"></div>
+        <button id="resRelease" type="button" onclick="releaseClaim()" class="hidden st-btn gray w-full burmese-text" style="font-size:12px; padding:11px;">🔓 တခြားသူ ပြန်ဖွင့်လို့ရအောင် လော့ခ်ဖြုတ်မယ်</button>
         <p class="st-h burmese-text">ရွေးထားတဲ့ အဖြေများ</p>
         <div id="resAnswers" class="space-y-2.5"></div>
         <p id="resUpdated" class="text-[11px] st-sub text-center burmese-text"></p>
@@ -1383,6 +1384,17 @@
         <div>
           <label class="st-label burmese-text">အဖွင့်စာ</label>
           <textarea id="inputIntro" rows="2" class="st-input"></textarea>
+        </div>
+
+        <div class="st-card space-y-3">
+          <span class="st-h burmese-text">⏳ Link ကြည့်လို့ရမယ့် အချိန် (ပထမဆုံး ဖွင့်ကြည့်ချိန်ကစ)</span>
+          <div class="seg">
+            <label><input type="radio" name="ttlHours" value="24" /><span>၂၄ နာရီ</span></label>
+            <label><input type="radio" name="ttlHours" value="48" /><span>၄၈ နာရီ</span></label>
+            <label><input type="radio" name="ttlHours" value="72" checked /><span>၇၂ နာရီ</span></label>
+          </div>
+          <label class="opt-toggle burmese-text" style="margin-top:2px"><input type="checkbox" id="claimLockInput" checked /> 🔒 ပထမဆုံး အဖြေနှိပ်တဲ့သူ တစ်ယောက်ပဲ ဆက်ဖွင့်ခွင့်ရမယ် (တခြားသူ မဖွင့်နိုင်တော့ဘူး)</label>
+          <p class="text-[11px] st-sub burmese-text">လက်ခံသူ browser ကို မှတ်ထားတာမို့ တခြား browser/ဖုန်းနဲ့ ပြန်ဖွင့်ရင် ပိတ်မယ်။ ဒီလိုဖြစ်ရင် Links ➜ link ကို နှိပ်ပြီး 🔓 ပြန်ဖွင့်ပေးလို့ရတယ်။</p>
         </div>
 
         <div class="st-card space-y-3">
@@ -4113,6 +4125,8 @@ var qrcode = function() {
         mediaType: "image",
         mediaUrl: "",
         revealStyle: "gift",
+        ttlHours: 72,
+        claimLock: true,
         openStyle: "auto",
         openLabel: "",
         holdStyle: "auto",
@@ -4194,9 +4208,17 @@ var qrcode = function() {
     }
 
     // Starts the 72h clock using Firebase server time. Returns the (existing or new) timestamp.
-    async function markFirstView(id) {
+
+    async function markFirstView(id, token) {
       if (!hasFirebase()) return Date.now();
       const url = `${dbBase()}/gifts/${encodeURIComponent(id)}/firstViewedAt.json`;
+      if (token) {
+        fetch(`${dbBase()}/status/${encodeURIComponent(token)}/firstViewedAt.json`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ ".sv": "timestamp" })
+        }).catch(() => { /* best effort */ });
+      }
       try {
         const res = await fetch(url, {
           method: "PUT",
@@ -4211,7 +4233,8 @@ var qrcode = function() {
         // fall through to re-read
       }
       try {
-        const r = await fetch(url);
+        const a = await anonSession(false);
+        const r = await fetch(a ? `${url}?auth=${encodeURIComponent(a.idToken)}` : url);
         if (r.ok) {
           const v = await r.json();
           if (typeof v === "number") return v;
@@ -4222,10 +4245,13 @@ var qrcode = function() {
       return Date.now();
     }
 
+
     async function loadGiftRecord(id) {
       if (hasFirebase()) {
         try {
-          const res = await fetch(`${dbBase()}/gifts/${encodeURIComponent(id)}.json`);
+          const a = await anonSession(false);
+          const q = a ? `?auth=${encodeURIComponent(a.idToken)}` : "";
+          const res = await fetch(`${dbBase()}/gifts/${encodeURIComponent(id)}.json${q}`);
           if (res.ok) {
             // Firebase is the source of truth: null means deleted / not found.
             return (await res.json()) || null;
@@ -4233,6 +4259,7 @@ var qrcode = function() {
         } catch {
           // Fall back to local map only if the network is unavailable
         }
+        return null;
       }
       const map = readLocalMap();
       return map[id] || null;
@@ -4392,7 +4419,7 @@ var qrcode = function() {
 
       // The 72h clock starts at the recipient's first view (firstViewedAt), not at link creation.
       const started = Boolean(appData.firstViewedAt);
-      const expiryTime = started ? appData.firstViewedAt + SEVENTY_TWO_HOURS_MS : 0;
+      const expiryTime = started ? appData.firstViewedAt + ttlMs(appData) : 0;
       const isExpired = simulateExpired || (started && Date.now() > expiryTime);
 
       document.getElementById("timerBanner").classList.toggle("hidden", isExpired);
@@ -4410,7 +4437,7 @@ var qrcode = function() {
 
       if (!started) {
         // Admin preview / not yet registered: show a full, non-running 72h.
-        document.getElementById("countdownText").textContent = "72:00:00";
+        document.getElementById("countdownText").textContent = `${Math.round(ttlMs(appData) / 3600000)}:00:00`;
         return;
       }
 
@@ -4570,6 +4597,8 @@ var qrcode = function() {
       appData.surprise = g("inputSurprise").value;
       appData.holdLabel = g("inputHoldLabel").value;
       appData.openLabel = g("inputOpenLabel").value;
+      document.getElementsByName("ttlHours").forEach(r => { if (r.checked) appData.ttlHours = Number(r.value); });
+      appData.claimLock = g("claimLockInput").checked;
       document.getElementsByName("openStyle").forEach(r => { if (r.checked) appData.openStyle = r.value; });
       appData.lockPin = g("inputLockPin").value.replace(/\D/g, "").slice(0, 6);
       appData.lockClue = g("inputLockClue").value;
@@ -5237,6 +5266,8 @@ var qrcode = function() {
       document.getElementById("inputSurprise").value = appData.surprise || "";
       document.getElementById("inputHoldLabel").value = appData.holdLabel || "";
       document.getElementById("inputOpenLabel").value = appData.openLabel || "";
+      document.getElementsByName("ttlHours").forEach(r => { r.checked = (Number(r.value) === Number(appData.ttlHours || 72)); });
+      document.getElementById("claimLockInput").checked = appData.claimLock !== false;
       document.getElementsByName("openStyle").forEach(r => { r.checked = (r.value === (appData.openStyle || "auto")); });
       document.getElementById("inputLockPin").value = appData.lockPin || "";
       document.getElementById("inputLockClue").value = appData.lockClue || "";
@@ -5382,22 +5413,38 @@ var qrcode = function() {
 
     let pendingDeleteId = null;
 
+
     async function fetchAllGifts() {
       const local = readLocalMap();
       if (!hasFirebase() || !isAdminSession()) return local;
       try {
         const token = await getIdToken();
-        const res = await fetch(`${dbBase()}/gifts.json?auth=${encodeURIComponent(token)}`);
-        if (!res.ok) return local;
-        return (await res.json()) || {};
+        const q = `?auth=${encodeURIComponent(token)}`;
+        const [gr, sr] = await Promise.all([
+          fetch(`${dbBase()}/gifts.json${q}`),
+          fetch(`${dbBase()}/status.json${q}`)
+        ]);
+        if (!gr.ok) return local;
+        const gifts = (await gr.json()) || {};
+        const status = sr.ok ? ((await sr.json()) || {}) : {};
+        Object.keys(gifts).forEach((id) => {
+          const st = gifts[id] && gifts[id].resultToken ? status[gifts[id].resultToken] : null;
+          if (st) gifts[id]._status = st;
+        });
+        return gifts;
       } catch {
         return local;
       }
     }
 
+    function ttlMs(rec) {
+      const h = Number(rec && rec.ttlHours);
+      return ([24, 48, 72].includes(h) ? h : 72) * 3600000;
+    }
+
     function remainingLabel(item) {
-      if (!item.firstViewedAt) return "🕓 မကြည့်ရသေးပါ (ကြည့်မှ ၇၂ နာရီ စမယ်)";
-      const left = item.firstViewedAt + SEVENTY_TWO_HOURS_MS - Date.now();
+      if (!item.firstViewedAt) return `🕓 မကြည့်ရသေးပါ (ကြည့်မှ ${Math.round(ttlMs(item) / 3600000)} နာရီ စမယ်)`;
+      const left = item.firstViewedAt + ttlMs(item) - Date.now();
       if (left <= 0) return "⏰ သက်တမ်းကုန်";
       const h = Math.floor(left / 3600000);
       const m = Math.floor((left % 3600000) / 60000);
@@ -5412,15 +5459,18 @@ var qrcode = function() {
     const ICON_QR = '<svg class="ic" viewBox="0 0 24 24" style="width:15px;height:15px"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect><path d="M14 14h3v3M21 14v7h-4M14 21h0"></path></svg>';
     const ICON_EYE = '<svg class="ic" viewBox="0 0 24 24" style="width:15px;height:15px"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"></path><circle cx="12" cy="12" r="3"></circle></svg>';
 
+
     function progressLabel(item) {
-      const ans = item.answers || {};
+      const st = item._status || {};
+      const ans = st.answers || item.answers || {};
       const answered = Object.keys(ans).filter((k) => ans[k]).length;
       const totalQ = (item.questions || []).length;
-      const pr = item.progress || {};
-      if (pr.holdAt || (item.holdStyle === "none" && pr.revealedAt)) return "✅ ပြီးဆုံးပြီ";
-      if (pr.revealedAt) return "💌 စာဖတ်ပြီး";
-      if (answered) return `💬 ဖြေပြီး ${answered}/${totalQ}`;
-      return "";
+      const pr = st.progress || item.progress || {};
+      const lock = item.claimedBy ? "🔒 " : "";
+      if (pr.holdAt || (item.holdStyle === "none" && pr.revealedAt)) return lock + "✅ ပြီးဆုံးပြီ";
+      if (pr.revealedAt) return lock + "💌 စာဖတ်ပြီး";
+      if (answered) return lock + `💬 ဖြေပြီး ${answered}/${totalQ}`;
+      return item.claimedBy ? "🔒 ဖွင့်ပြီး" : "";
     }
 
     let lastGifts = {};
@@ -5429,7 +5479,7 @@ var qrcode = function() {
 
     function isStaleGift(g) {
       const now = Date.now();
-      if (g.firstViewedAt) return now > g.firstViewedAt + SEVENTY_TWO_HOURS_MS;
+      if (g.firstViewedAt) return now > g.firstViewedAt + ttlMs(g);
       return Boolean(g.createdAt) && now > g.createdAt + 30 * 24 * 3600 * 1000;
     }
 
@@ -5465,6 +5515,8 @@ var qrcode = function() {
           if (r.ok) {
             ok++;
             fetch(`${dbBase()}/giftImages/${encodeURIComponent(id)}.json?auth=${encodeURIComponent(token)}`, { method: "DELETE" }).catch(() => { /* best effort */ });
+            const tk = lastGifts[id] && lastGifts[id].resultToken;
+            if (tk) fetch(`${dbBase()}/status/${encodeURIComponent(tk)}.json?auth=${encodeURIComponent(token)}`, { method: "DELETE" }).catch(() => { /* best effort */ });
             const map = readLocalMap();
             delete map[id];
             writeLocalMap(map);
@@ -5536,6 +5588,8 @@ var qrcode = function() {
           const res = await fetch(`${dbBase()}/gifts/${encodeURIComponent(id)}.json?auth=${encodeURIComponent(token)}`, { method: "DELETE" });
           if (!res.ok) throw new Error(`ဖျက်လို့မရပါ (${res.status}) — Firebase Rules အသစ်ကို Publish လုပ်ထားလား စစ်ပါ`);
           fetch(`${dbBase()}/giftImages/${encodeURIComponent(id)}.json?auth=${encodeURIComponent(token)}`, { method: "DELETE" }).catch(() => { /* best effort */ });
+          const tk = lastGifts[id] && lastGifts[id].resultToken;
+          if (tk) fetch(`${dbBase()}/status/${encodeURIComponent(tk)}.json?auth=${encodeURIComponent(token)}`, { method: "DELETE" }).catch(() => { /* best effort */ });
         }
         const map = readLocalMap();
         delete map[id];
@@ -5598,7 +5652,15 @@ var qrcode = function() {
         payload.hasMediaUpload = Boolean(mediaData);
         if (!payload.hasBgImage && payload.customStyle) payload.customStyle = { ...payload.customStyle, enabled: false };
         payload.resultToken = randomToken(20);
+        payload.ttlHours = [24, 48, 72].includes(Number(appData.ttlHours)) ? Number(appData.ttlHours) : 72;
+        payload.claimLock = appData.claimLock !== false;
         await saveGiftRecord(id, payload);
+        try {
+          await saveStatusMeta(id, payload);
+        } catch (stErr) {
+          await removeGiftSilently(id);
+          throw stErr;
+        }
         if (payload.hasBgImage || payload.hasMediaUpload) {
           try {
             await saveGiftImages(id, { bg: payload.hasBgImage ? bgData : null, media: mediaData || null });
@@ -5813,10 +5875,11 @@ var qrcode = function() {
         if (imgs.bg) appData.bgImageData = imgs.bg;
         if (imgs.media) appData.mediaUpload = imgs.media;
         giftIdCurrent = giftId;
+        giftTokenCurrent = found.resultToken || null;
         recordingEnabled = !isAdminSession();
         // Only a real recipient (not a logged-in admin) starts the clock.
         if (!appData.firstViewedAt && !isAdminSession()) {
-          appData.firstViewedAt = await markFirstView(giftId);
+          appData.firstViewedAt = await markFirstView(giftId, giftTokenCurrent);
         }
       }
 
@@ -6086,6 +6149,26 @@ var qrcode = function() {
       if (!res.ok) throw new Error(`ပုံ သိမ်းလို့မရပါ (${res.status}) — Firebase Rules မှာ giftImages ထည့်ထားလား စစ်ပါ`);
     }
 
+    async function saveStatusMeta(id, payload) {
+      if (!hasFirebase()) return;
+      const token = await getIdToken();
+      const meta = {
+        giftId: id,
+        nickname: String(payload.nickname || "").slice(0, 120),
+        sender: String(payload.sender || "").slice(0, 120),
+        qs: (payload.questions || []).map((q) => String((q && q.q) || "").slice(0, 280)),
+        ttlHours: payload.ttlHours,
+        holdStyle: payload.holdStyle || "auto",
+        createdAt: payload.createdAt || Date.now()
+      };
+      const res = await fetch(`${dbBase()}/status/${encodeURIComponent(payload.resultToken)}.json?auth=${encodeURIComponent(token)}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ meta })
+      });
+      if (!res.ok) throw new Error(`Result စာမျက်နှာ ဖန်တီးလို့မရပါ (${res.status}) — Firebase Rules အသစ် (status) ထည့်ထားလား စစ်ပါ`);
+    }
+
     async function removeGiftSilently(id) {
       try {
         const token = await getIdToken();
@@ -6099,7 +6182,8 @@ var qrcode = function() {
     async function loadGiftImages(id, rec) {
       if (!hasFirebase() || !rec || !(rec.hasBgImage || rec.hasMediaUpload)) return {};
       try {
-        const res = await fetch(`${dbBase()}/giftImages/${encodeURIComponent(id)}.json`);
+        const a = await anonSession(false);
+        const res = await fetch(`${dbBase()}/giftImages/${encodeURIComponent(id)}.json${a ? `?auth=${encodeURIComponent(a.idToken)}` : ""}`);
         if (res.ok) {
           const data = (await res.json()) || {};
           return { bg: safeImageDataUrl(data.bg), media: safeImageDataUrl(data.media) };
@@ -6203,8 +6287,87 @@ var qrcode = function() {
       } catch (e) { /* user cancelled */ }
     }
 
+    // ===== Anonymous identity (so a link can be locked to the first person who answers) =====
+    const ANON_KEY = "keepsake_anon_v1";
+
+    function readAnon() {
+      try { return JSON.parse(localStorage.getItem(ANON_KEY) || "null"); } catch (e) { return null; }
+    }
+
+    function writeAnon(o) {
+      try { if (o) localStorage.setItem(ANON_KEY, JSON.stringify(o)); else localStorage.removeItem(ANON_KEY); } catch (e) { /* ignore */ }
+    }
+
+    async function anonSession(create) {
+      let a = readAnon();
+      if (a && a.refreshToken) {
+        if (a.idToken && Date.now() < (a.expiresAt || 0) - 60000) return a;
+        try {
+          const res = await fetch(`https://securetoken.googleapis.com/v1/token?key=${encodeURIComponent(FIREBASE_CONFIG.apiKey)}`, {
+            method: "POST",
+            headers: { "Content-Type": "application/x-www-form-urlencoded" },
+            body: `grant_type=refresh_token&refresh_token=${encodeURIComponent(a.refreshToken)}`
+          });
+          const d = await res.json();
+          if (res.ok && d.id_token) {
+            a = { idToken: d.id_token, refreshToken: d.refresh_token || a.refreshToken, uid: d.user_id || a.uid, expiresAt: Date.now() + Number(d.expires_in || 3600) * 1000 };
+            writeAnon(a);
+            return a;
+          }
+        } catch (e) { /* fall through */ }
+      }
+      if (!create) return null;
+      try {
+        const res = await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=${encodeURIComponent(FIREBASE_CONFIG.apiKey)}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ returnSecureToken: true })
+        });
+        const d = await res.json();
+        if (!res.ok || !d.idToken) return null;   // Anonymous sign-in not enabled in Firebase
+        a = { idToken: d.idToken, refreshToken: d.refreshToken, uid: d.localId, expiresAt: Date.now() + Number(d.expiresIn || 3600) * 1000 };
+        writeAnon(a);
+        return a;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    let claimState = "idle";   // idle | pending | mine | unavailable | taken
+
+    async function claimIfNeeded() {
+      if (claimState !== "idle") return claimState;
+      if (appData.claimLock === false || !hasFirebase() || !giftIdCurrent) { claimState = "unavailable"; return claimState; }
+      claimState = "pending";
+      const a = await anonSession(true);
+      if (!a) { claimState = "unavailable"; return claimState; }
+      const base = `${dbBase()}/gifts/${encodeURIComponent(giftIdCurrent)}`;
+      const auth = `?auth=${encodeURIComponent(a.idToken)}`;
+      try {
+        const res = await fetch(`${base}/claimedBy.json${auth}`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(a.uid) });
+        if (res.ok) {
+          claimState = "mine";
+          fetch(`${base}/claimedAt.json${auth}`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ".sv": "timestamp" }) }).catch(() => { /* best effort */ });
+        } else if (appData.claimedBy && appData.claimedBy === a.uid) {
+          claimState = "mine";    // already ours (reload)
+        } else {
+          claimState = "taken";   // somebody else got there first
+        }
+      } catch (e) {
+        claimState = "unavailable";
+      }
+      return claimState;
+    }
+
+    function showTakenScreen() {
+      ["welcomeScreen", "quizScreen", "giftScreen", "revealScreen", "timerBanner"].forEach((id) => document.getElementById(id).classList.add("hidden"));
+      document.getElementById("surpriseOverlay").classList.add("hidden");
+      document.getElementById("notFoundScreen").classList.remove("hidden");
+    }
+
     // ===== Recipient activity (so the sender can see choices) =====
     let giftIdCurrent = null;
+    let giftTokenCurrent = null;
     let recordingEnabled = false;
     const progressSent = {};
 
@@ -6216,19 +6379,24 @@ var qrcode = function() {
       }).catch(() => { /* best effort */ });
     }
 
-    function recordAnswer(index, question, answer) {
+
+    async function recordAnswer(index, question, answer) {
       if (!recordingEnabled || !giftIdCurrent || !hasFirebase()) return;
-      fbPut(`gifts/${encodeURIComponent(giftIdCurrent)}/answers/${index}`, {
+      const state = await claimIfNeeded();
+      if (state === "taken") { showTakenScreen(); return; }
+      if (!giftTokenCurrent) return;
+      fbPut(`status/${encodeURIComponent(giftTokenCurrent)}/answers/${index}`, {
         q: String(question || "").slice(0, 280),
         a: String(answer || "").slice(0, 280),
         at: { ".sv": "timestamp" }
       });
     }
 
+
     function recordProgress(key) {
-      if (!recordingEnabled || !giftIdCurrent || !hasFirebase() || progressSent[key]) return;
+      if (!recordingEnabled || !giftTokenCurrent || !hasFirebase() || progressSent[key]) return;
       progressSent[key] = true;
-      fbPut(`gifts/${encodeURIComponent(giftIdCurrent)}/progress/${key}`, { ".sv": "timestamp" });
+      fbPut(`status/${encodeURIComponent(giftTokenCurrent)}/progress/${key}`, { ".sv": "timestamp" });
     }
 
     // ===== Sender's private result page =====
@@ -6280,12 +6448,13 @@ var qrcode = function() {
     }
 
 
+
     async function loadResults() {
       if (!resultCtx) return;
-      let rec = null;
+      let st = null;
       try {
         if (hasFirebase()) {
-          const url = `${dbBase()}/gifts/${encodeURIComponent(resultCtx.id)}.json`;
+          const url = `${dbBase()}/status/${encodeURIComponent(resultCtx.token)}.json`;
           let res = null;
           if (resultCtx.admin) {
             const t = await getIdToken();
@@ -6293,53 +6462,75 @@ var qrcode = function() {
           } else {
             res = await fetch(url, { cache: "no-store" });
           }
-          rec = res.ok ? await res.json() : null;
-        } else {
-          rec = readLocalMap()[resultCtx.id] || null;
+          st = res.ok ? await res.json() : null;
         }
       } catch (e) {
         document.getElementById("resUpdated").textContent = "Internet ချိတ်ဆက်မှု စစ်ပါ။";
         return;
       }
-      renderResults(rec);
+      renderResults(st);
     }
 
-    function renderResults(rec) {
+
+    function renderResults(st) {
       const nameEl = document.getElementById("resName");
       const subEl = document.getElementById("resSub");
       const statusEl = document.getElementById("resStatus");
       const ansEl = document.getElementById("resAnswers");
-      if (!rec || !rec.resultToken || rec.resultToken !== resultCtx.token) {
+      const releaseBtn = document.getElementById("resRelease");
+      releaseBtn.classList.add("hidden");
+      const meta = st && st.meta;
+      if (!meta || meta.giftId !== resultCtx.id) {
         nameEl.textContent = "ဒီ Link ကို ရှာမတွေ့ပါ";
-        subEl.textContent = "ဖျက်ပြီးသား၊ Link မှား၊ ဒါမှမဟုတ် ၇၂ နာရီ ကုန်သွားနိုင်တယ် (Admin ➜ Links ကနေ ကြည့်လို့ရတယ်)";
+        subEl.textContent = "ဖျက်ပြီးသား၊ Link မှား၊ ဒါမှမဟုတ် သက်တမ်းကုန်သွားနိုင်တယ် (Admin ➜ Links ကနေ ကြည့်လို့ရတယ်)";
         statusEl.innerHTML = "";
         ansEl.innerHTML = "";
         document.getElementById("resUpdated").textContent = "";
         return;
       }
-      nameEl.textContent = rec.nickname || "";
-      subEl.textContent = rec.sender ? `From ${rec.sender}` : "";
-      const pr = rec.progress || {};
+      nameEl.textContent = meta.nickname || "";
+      subEl.textContent = meta.sender ? `From ${meta.sender}` : "";
+      const pr = st.progress || {};
       const line = (label, ms) => `<div class="res-line"><span class="burmese-text">${label}</span><b>${ms ? escapeAttr(fmtTime(ms)) : "—"}</b></div>`;
+      const claimed = resultCtx.admin && lastGifts[resultCtx.id] && lastGifts[resultCtx.id].claimedBy;
       statusEl.innerHTML =
-        line("👀 ဖွင့်ကြည့်ပြီး", rec.firstViewedAt) +
+        line("👀 ဖွင့်ကြည့်ပြီး", st.firstViewedAt) +
         line("💌 စာဖတ်ပြီး", pr.revealedAt) +
-        (rec.holdStyle === "none" ? "" : line("🤍 ဖိရတဲ့ခလုတ် ပြီးဆုံးပြီ", pr.holdAt));
+        (meta.holdStyle === "none" ? "" : line("🤍 ဖိရတဲ့ခလုတ် ပြီးဆုံးပြီ", pr.holdAt)) +
+        (resultCtx.admin ? `<div class="res-line"><span class="burmese-text">🔒 တစ်ယောက်ပဲ ဖွင့်ခွင့်</span><b>${claimed ? "ဖွင့်ပြီး (လော့ခ်ကျ)" : "မဖွင့်သေး"}</b></div>` : "");
+      if (resultCtx.admin && claimed) releaseBtn.classList.remove("hidden");
 
-      const ans = rec.answers || {};
-      const qs = rec.questions || [];
+      const ans = st.answers || {};
+      const qs = Array.isArray(meta.qs) ? meta.qs : Object.values(meta.qs || {});
       ansEl.innerHTML = qs.map((q, i) => {
         const a = ans[i] || ans[String(i)];
         return `
           <div class="res-answer">
             <p class="text-[11px] st-sub burmese-text">မေးခွန်း ${i + 1}</p>
-            <p class="text-[13px] burmese-text" style="color:#1c1c1c">${escapeAttr(q.q)}</p>
+            <p class="text-[13px] burmese-text" style="color:#1c1c1c">${escapeAttr(q)}</p>
             <p class="text-sm font-bold burmese-text mt-1.5" style="color:${a ? "#1c1c1c" : "#8e8e93"}">${a ? "➜ " + escapeAttr(a.a) : "မဖြေရသေးပါ"}</p>
             ${a && a.at ? `<p class="text-[11px] st-sub mt-0.5">${escapeAttr(fmtTime(a.at))}</p>` : ""}
           </div>
         `;
       }).join("");
       document.getElementById("resUpdated").textContent = `နောက်ဆုံး စစ်ချိန် ${new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" })} (၆ စက္ကန့်တစ်ခါ အလိုအလျောက် ပြန်စစ်တယ်)`;
+    }
+
+    // Admin: let a different person open the link again (removes the lock)
+    async function releaseClaim() {
+      if (!resultCtx || !resultCtx.admin) return;
+      try {
+        const token = await getIdToken();
+        const base = `${dbBase()}/gifts/${encodeURIComponent(resultCtx.id)}`;
+        const a = await fetch(`${base}/claimedBy.json?auth=${encodeURIComponent(token)}`, { method: "DELETE" });
+        await fetch(`${base}/claimedAt.json?auth=${encodeURIComponent(token)}`, { method: "DELETE" });
+        if (!a.ok) throw new Error(String(a.status));
+        if (lastGifts[resultCtx.id]) { delete lastGifts[resultCtx.id].claimedBy; delete lastGifts[resultCtx.id].claimedAt; }
+        showToast("🔓 ပြန်ဖွင့်ပေးလိုက်ပါပြီ။ ပြန်ဖွင့်ရင် အဖြေနှိပ်တဲ့သူက ထပ်ပြီး လော့ခ်ကျမယ်။");
+        loadResults();
+      } catch (e) {
+        showToast("ပြန်ဖွင့်လို့မရပါ (Rules / Login စစ်ပါ)။");
+      }
     }
 
     // ===== PWA =====

@@ -1320,6 +1320,10 @@
           </div>
         </div>
         <div id="resStatus" class="st-card"></div>
+        <div id="resTools" class="hidden grid grid-cols-2 gap-2">
+          <button type="button" onclick="copyResultLinkAdmin()" class="st-btn gray burmese-text" style="font-size:12px; padding:11px;">🔗 Result link ကူးမယ်</button>
+          <button type="button" onclick="startEditFromResults()" class="st-btn dark burmese-text" style="font-size:12px; padding:11px;">✏️ ဒီ link ပြင်မယ်</button>
+        </div>
         <button id="resRelease" type="button" onclick="releaseClaim()" class="hidden st-btn gray w-full burmese-text" style="font-size:12px; padding:11px;">🔓 တခြားသူ ပြန်ဖွင့်လို့ရအောင် လော့ခ်ဖြုတ်မယ်</button>
         <p class="st-h burmese-text">ရွေးထားတဲ့ အဖြေများ</p>
         <div id="resAnswers" class="space-y-2.5"></div>
@@ -1364,6 +1368,12 @@
 
       <!-- ===== TAB: CREATE ===== -->
       <section data-admin-tab="create" class="space-y-5">
+        <div id="editBanner" class="hidden st-card space-y-2" style="background:#fff6d6; border:1.5px solid #e0b84c;">
+          <p class="st-h burmese-text">✏️ Link ကို ပြင်နေတယ် (ID: <span id="editBannerId" style="font-family: ui-monospace, monospace;"></span>)</p>
+          <p class="text-[11px] st-sub burmese-text">Link အတူတူပဲ ဆက်သုံးမယ်၊ အသစ်ပို့စရာမလို။ ဖြေပြီးသား အဖြေ၊ အချိန်၊ လော့ခ်ကျတာတွေ မပျက်ဘူး။ ပြင်ပြီးရင် လက်ခံသူက စာမျက်နှာ refresh လုပ်မှ အသစ်မြင်မယ်။ မေးခွန်းအရေအတွက် ပြောင်းရင် အရင်ဖြေထားတာနဲ့ မကိုက်နိုင်ဘူး။</p>
+          <button type="button" onclick="cancelEdit()" class="st-btn gray w-full burmese-text" style="font-size:12px; padding:10px;">မပြင်တော့ဘူး</button>
+        </div>
+
         <div class="flex items-center gap-3">
           <span class="st-circle light" style="width:48px;height:48px">K</span>
           <div>
@@ -5674,7 +5684,7 @@ var qrcode = function() {
           : `<div class="shrink-0 flex gap-1">
                <button type="button" data-copy-url="${escapeAttr(url)}" onclick="copyFromAttr(this)" class="st-circle" ${small} aria-label="Copy link">${ICON_COPY}</button>
                <button type="button" data-url="${escapeAttr(url)}" onclick="showQr(this.dataset.url, 'Link QR Code')" class="st-circle light" ${small} aria-label="QR code">${ICON_QR}</button>
-               ${resultUrl ? `<button type="button" data-url="${escapeAttr(resultUrl)}" onclick="copyText(this.dataset.url, 'Result link ကူးပြီးပါပြီ')" class="st-circle light" ${small} aria-label="Copy result link">${ICON_EYE}</button>` : ""}
+               <button type="button" data-id="${escapeAttr(id)}" onclick="startEdit(this.dataset.id)" class="st-circle light" ${small} aria-label="Edit link">${ICON_EDIT}</button>
                <button type="button" data-id="${escapeAttr(id)}" onclick="askDelete(this.dataset.id)" class="st-circle light" ${small} aria-label="Delete link">${ICON_TRASH}</button>
              </div>`;
         const prog = progressLabel(item);
@@ -5731,6 +5741,7 @@ var qrcode = function() {
     }
 
     async function generateShareLink() {
+      if (editingId) { return saveEdits(); }
       const btn = document.getElementById("generateBtn");
       btn.disabled = true;
       btn.textContent = "Saving...";
@@ -5804,7 +5815,7 @@ var qrcode = function() {
         showToast(err.message || "Save မအောင်မြင်ပါ။ Firebase Rules / URL ပြန်စစ်ပါ။");
       } finally {
         btn.disabled = false;
-        btn.textContent = "Save & Generate Link";
+        updateEditUi();
       }
     }
 
@@ -5885,6 +5896,8 @@ var qrcode = function() {
 
 
     function showLogin() {
+      editingId = null;
+      editingRec = null;
       document.body.classList.add("admin-mode");
       document.getElementById("recipientContainer").classList.add("hidden");
       document.getElementById("adminContainer").classList.add("hidden");
@@ -6314,6 +6327,176 @@ var qrcode = function() {
       return {};
     }
 
+    // ===== Edit an already generated link (same URL, same answers/lock/timer) =====
+    let editingId = null;
+    let editingRec = null;
+    const ICON_EDIT = '<svg class="ic" viewBox="0 0 24 24" style="width:15px;height:15px"><path d="M12 20h9"></path><path d="M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"></path></svg>';
+
+    function updateEditUi() {
+      const on = Boolean(editingId);
+      document.getElementById("editBanner").classList.toggle("hidden", !on);
+      document.getElementById("editBannerId").textContent = editingId || "";
+      document.getElementById("resetFormBtn").classList.toggle("hidden", on);
+      const btn = document.getElementById("generateBtn");
+      btn.textContent = on ? "💾 Save changes" : "Save & Generate Link";
+      btn.style.flex = on ? "1 1 100%" : "";
+      if (on) {
+        document.getElementById("generatedLinkBox").classList.add("hidden");
+        document.getElementById("resetConfirmBar").classList.add("hidden");
+      }
+    }
+
+    async function startEdit(id) {
+      try {
+        const token = await getIdToken();
+        const q = `?auth=${encodeURIComponent(token)}`;
+        const [gr, ir] = await Promise.all([
+          fetch(`${dbBase()}/gifts/${encodeURIComponent(id)}.json${q}`),
+          fetch(`${dbBase()}/giftImages/${encodeURIComponent(id)}.json${q}`)
+        ]);
+        if (!gr.ok) throw new Error(String(gr.status));
+        const rec = await gr.json();
+        if (!rec) throw new Error("not found");
+        const imgs = ir.ok ? ((await ir.json()) || {}) : {};
+        const clean = { ...rec };
+        ["answers", "progress", "_status"].forEach((k) => delete clean[k]);
+        editingId = id;
+        editingRec = rec;
+        appData = { ...createPreset(rec.category || "makeup"), ...clean };
+        appData.bgImageData = safeImageDataUrl(imgs.bg) || null;
+        appData.mediaUpload = safeImageDataUrl(imgs.media) || null;
+        appData.lockPin = "";
+        activeAdminCategory = getTheme(appData.themeId).category;
+        applyTheme(appData.themeId);
+        populateAdminForm();
+        updateEditUi();
+        showAdminTab("create");
+        showToast("✏️ ပြင်လို့ရပါပြီ၊ ပြင်ပြီးရင် 💾 Save changes နှိပ်ပါ။");
+      } catch (e) {
+        showToast("Link ကို ဖွင့်လို့မရပါ (Login / Rules စစ်ပါ)။");
+      }
+    }
+
+    function cancelEdit() {
+      editingId = null;
+      editingRec = null;
+      appData = createPreset(activeAdminCategory);
+      applyTheme(appData.themeId);
+      populateAdminForm();
+      updateEditUi();
+      showToast("ပြင်တာကို ရပ်လိုက်ပါပြီ။");
+    }
+
+    async function saveEdits() {
+      const btn = document.getElementById("generateBtn");
+      btn.disabled = true;
+      btn.textContent = "Saving...";
+      try {
+        syncFormToAppData();
+        const id = editingId;
+        const rec = editingRec;
+        if (!id || !rec) throw new Error("ပြင်မယ့် link မရှိပါ။");
+        let lockHash = null;
+        let lockLen = null;
+        if (appData.revealStyle === "lock") {
+          const pin = String(appData.lockPin || "");
+          if (pin) {
+            if (!/^\d{3,6}$/.test(pin)) throw new Error("Password ကို ဂဏန်း ၃-၆ လုံး ထည့်ပါ။");
+            lockHash = await sha256Hex(`${pin}:${id}`);
+            lockLen = pin.length;
+          } else if (rec.lockHash) {
+            lockHash = rec.lockHash;
+            lockLen = rec.lockLen;
+          } else {
+            throw new Error("Lock ရွေးထားရင် Password ဂဏန်း ၃-၆ လုံး ထည့်ပါ။");
+          }
+        }
+        const ttl = [24, 48, 72].includes(Number(appData.ttlHours)) ? Number(appData.ttlHours) : 72;
+        const hasBg = Boolean(appData.bgImageData && appData.customStyle && appData.customStyle.enabled);
+        const hasMedia = Boolean(appData.mediaUpload);
+        const patch = {
+          nickname: appData.nickname,
+          sender: appData.sender,
+          intro: appData.intro,
+          heading: appData.heading,
+          letter: appData.letter,
+          mediaType: appData.mediaType,
+          mediaUrl: appData.mediaUrl || "",
+          surprise: appData.surprise || "",
+          questions: appData.questions,
+          themeId: appData.themeId,
+          category: appData.category,
+          customStyle: appData.customStyle || null,
+          hasBgImage: hasBg,
+          hasMediaUpload: hasMedia,
+          revealStyle: appData.revealStyle || "gift",
+          openStyle: appData.openStyle || "auto",
+          openLabel: appData.openLabel || "",
+          holdStyle: appData.holdStyle || "auto",
+          holdLabel: appData.holdLabel || "",
+          lockClue: appData.lockClue || "",
+          lockHash,
+          lockLen,
+          timerSize: appData.timerSize || "s",
+          ttlHours: ttl,
+          claimLock: appData.claimLock !== false
+        };
+        const token = await getIdToken();
+        const auth = `?auth=${encodeURIComponent(token)}`;
+        const json = { "Content-Type": "application/json" };
+        // photos first (so a failed photo save never leaves a half-edited link)
+        if (hasBg || hasMedia) {
+          const body = {};
+          if (hasBg) body.bg = appData.bgImageData;
+          if (hasMedia) body.media = appData.mediaUpload;
+          const ri = await fetch(`${dbBase()}/giftImages/${encodeURIComponent(id)}.json${auth}`, { method: "PUT", headers: json, body: JSON.stringify(body) });
+          if (!ri.ok) throw new Error(`ပုံ သိမ်းလို့မရပါ (${ri.status}) — Firebase Rules အသစ်ကို Publish လုပ်ထားလား စစ်ပါ`);
+        } else {
+          await fetch(`${dbBase()}/giftImages/${encodeURIComponent(id)}.json${auth}`, { method: "DELETE" }).catch(() => { /* nothing to delete */ });
+        }
+        const rg = await fetch(`${dbBase()}/gifts/${encodeURIComponent(id)}.json${auth}`, { method: "PATCH", headers: json, body: JSON.stringify(patch) });
+        if (!rg.ok) throw new Error(`သိမ်းလို့မရပါ (${rg.status}) — Firebase Rules အသစ်ကို Publish လုပ်ထားလား စစ်ပါ`);
+        if (rec.resultToken) {
+          const meta = {
+            nickname: String(appData.nickname || "").slice(0, 120),
+            sender: String(appData.sender || "").slice(0, 120),
+            qs: (appData.questions || []).map((x) => String((x && x.q) || "").slice(0, 280)),
+            ttlHours: ttl,
+            holdStyle: appData.holdStyle || "auto"
+          };
+          await fetch(`${dbBase()}/status/${encodeURIComponent(rec.resultToken)}/meta.json${auth}`, { method: "PATCH", headers: json, body: JSON.stringify(meta) }).catch(() => { /* result page still works */ });
+        }
+        const map = readLocalMap();
+        delete map[id];
+        writeLocalMap(map);
+        editingId = null;
+        editingRec = null;
+        appData = createPreset(activeAdminCategory);
+        applyTheme(appData.themeId);
+        populateAdminForm();
+        updateEditUi();
+        showToast("ပြင်ပြီးပါပြီ ✅ Link အတူတူပဲ၊ လက်ခံသူ refresh လုပ်ရင် အသစ်မြင်မယ်။");
+        showAdminTab("links");
+      } catch (err) {
+        showToast(err.message || "သိမ်းလို့မရပါ။");
+      } finally {
+        btn.disabled = false;
+        updateEditUi();
+      }
+    }
+
+    function copyResultLinkAdmin() {
+      if (!resultCtx) return;
+      copyText(buildResultUrl(resultCtx.id, resultCtx.token), "Result link ကူးပြီးပါပြီ");
+    }
+
+    function startEditFromResults() {
+      if (!resultCtx) return;
+      const id = resultCtx.id;
+      closeResults();
+      startEdit(id);
+    }
+
     // ===== Short helpers =====
     function randomToken(len = 20) {
       const chars = "abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -6601,6 +6784,7 @@ var qrcode = function() {
       const ansEl = document.getElementById("resAnswers");
       const releaseBtn = document.getElementById("resRelease");
       releaseBtn.classList.add("hidden");
+      document.getElementById("resTools").classList.toggle("hidden", !resultCtx.admin);
       const meta = st && st.meta;
       if (!meta || meta.giftId !== resultCtx.id) {
         nameEl.textContent = "ဒီ Link ကို ရှာမတွေ့ပါ";

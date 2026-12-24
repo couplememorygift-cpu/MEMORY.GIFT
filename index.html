@@ -1147,6 +1147,12 @@
       </p>
     </section>
 
+    <section id="landingScreen" class="hidden keepsake-card p-9 text-center fade-in">
+      <div class="mx-auto mb-4 w-14 h-14 rounded-full themed-btn flex items-center justify-center text-2xl text-white shadow-sm" aria-hidden="true">💌</div>
+      <h1 class="text-2xl font-semibold mb-2 burmese-text editorial-title">ဒီစာမျက်နှာကို link အပြည့်အစုံနဲ့ပဲ ဖွင့်လို့ရပါတယ်</h1>
+      <p class="text-sm burmese-text" style="color: var(--card-muted)">ပို့ပေးထားတဲ့ link ကို ပြန်နှိပ်ပြီး ဖွင့်ပါ။ link ပျက်နေရင် ပို့ပေးတဲ့သူကို ပြန်တောင်းပါ။</p>
+    </section>
+
     <section id="expiredScreen" class="hidden keepsake-card p-9 text-center fade-in">
       <p class="text-[11px] uppercase tracking-[0.22em] mb-2" style="color: var(--accent-text)">Archive Closed</p>
       <h1 class="text-2xl font-semibold mb-2 burmese-text editorial-title">ဒီအမှတ်တရ Link လေး သက်တမ်းကုန်သွားပါပြီ</h1>
@@ -5960,6 +5966,21 @@ var qrcode = function() {
       showLogin();
     }
 
+    // ===== Studio entrance (no key): the plain URL shows a neutral page. The studio opens with  #studio  or inside the installed app =====
+    const STUDIO_WORD = "studio";
+
+    function studioEntrance() {
+      const h = (window.location.hash || "").replace(/^#\/?/, "").toLowerCase();
+      return h === STUDIO_WORD || isStandalone();
+    }
+
+    function showLanding() {
+      document.body.classList.remove("admin-mode");
+      document.getElementById("recipientContainer").classList.remove("hidden");
+      ["welcomeScreen", "quizScreen", "giftScreen", "revealScreen", "loadingScreen", "notFoundScreen", "expiredScreen", "timerBanner"].forEach((id) => document.getElementById(id).classList.add("hidden"));
+      document.getElementById("landingScreen").classList.remove("hidden");
+    }
+
     async function bootstrap() {
       const badge = document.getElementById("storageModeBadge");
       if (hasFirebase()) {
@@ -5975,8 +5996,14 @@ var qrcode = function() {
         await showResultsPage(giftId, viewToken);
         return;
       }
-      // Plain URL (no ?id=) = admin area behind password. Any ?id= link = recipient only.
+      // Plain URL (no ?id=) = studio, but only with #studio in the address (or inside the installed app).
+      // Everyone else - e.g. someone who deletes "?id=..." from a link - gets a neutral page.
       const isAdmin = !giftId;
+      if (isAdmin && !studioEntrance()) {
+        applyTheme(appData.themeId);
+        showLanding();
+        return;
+      }
 
       if (isAdmin && !isAdminSession()) {
         applyTheme(appData.themeId);
@@ -6906,6 +6933,7 @@ var qrcode = function() {
       }, 30000);
     }
 
+    window.addEventListener("hashchange", () => window.location.reload());
     initPwa();
     initIdleLogout();
     initHoldButton();

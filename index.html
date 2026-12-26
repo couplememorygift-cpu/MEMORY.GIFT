@@ -1115,7 +1115,7 @@
   <main id="recipientContainer" class="max-w-md mx-auto px-4 pt-8 pb-28 min-h-screen flex flex-col justify-center">
     <div id="timerBanner" class="mb-5 flex justify-center">
       <div id="cdWrap" class="cd-wrap cd-s">
-        <p class="cd-cap"><span id="themeIconDisplay">🌿</span> Private Edition</p>
+        <p class="cd-cap">Private Edition</p>
         <div class="cd" role="timer" aria-label="Time remaining">
           <div class="cd-unit"><div class="cd-num" id="cdDays">03</div><div class="cd-lab">DAYS</div></div>
           <span class="cd-sep"></span>
@@ -1416,6 +1416,11 @@
           </div>
         </details>
 
+        <div>
+          <label class="st-label burmese-text">📌 Link နာမည် (ကိုယ်ပဲ မြင်ရတာ၊ ပြန်ရှာဖို့)</label>
+          <input id="inputLinkLabel" type="text" maxlength="80" placeholder="ဥပမာ ကိုကို မွေးနေ့ ၂၀၂၆" class="st-input burmese-text" />
+        </div>
+
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label class="st-label burmese-text">လက်ခံသူ နာမည်</label>
@@ -1622,6 +1627,7 @@
           </div>
           <span id="batchCountBadge" class="st-badge">0 links</span>
         </div>
+        <input id="linkSearch" type="search" placeholder="🔎 နာမည်နဲ့ ရှာမယ်" oninput="renderRecentLinks(true)" class="st-input burmese-text" />
         <button id="purgeBtn" type="button" onclick="purgeStale()" class="st-btn gray w-full burmese-text" style="font-size:12px; padding:11px;">🧹 သက်တမ်းကုန်ပြီးသား ရှင်းမယ်</button>
         <p class="text-[11px] st-sub burmese-text" style="margin-top:-6px">၇၂ နာရီကုန်ပြီးသား၊ ဒါမှမဟုတ် ၃၀ ရက်ကြာတဲ့အထိ မကြည့်ဖြစ်တဲ့ link (ပုံပါ) တွေကို ဖျက်မယ်။ link တစ်ခုကို နှိပ်ရင် ဖြေထားတာ ကြည့်လို့ရတယ်။</p>
         <div id="recentLinksList" class="space-y-2.5 text-xs st-sub burmese-text">မထုတ်ရသေးပါ။</div>
@@ -4185,6 +4191,7 @@ var qrcode = function() {
         ttlHours: 72,
         timerSize: "s",
         claimLock: true,
+        linkLabel: "",
         openStyle: "auto",
         openLabel: "",
         holdStyle: "auto",
@@ -4348,7 +4355,6 @@ var qrcode = function() {
       root.setProperty("--letter-ink", t.dark ? "#e2e8f0" : "#262c28");
       root.setProperty("--heading-style", t.category === "anniversary" ? "italic" : "normal");
 
-      document.getElementById("themeIconDisplay").textContent = t.icon;
       document.getElementById("heroEmojiBox").textContent = t.icon;
       renderHoldButton(holdDone);
 
@@ -4650,6 +4656,7 @@ var qrcode = function() {
       appData.mediaUrl = g("inputMediaUrl").value.trim();
       appData.surprise = g("inputSurprise").value;
       appData.holdLabel = g("inputHoldLabel").value;
+      appData.linkLabel = g("inputLinkLabel").value.trim().slice(0, 80);
       appData.openLabel = g("inputOpenLabel").value;
       document.getElementsByName("ttlHours").forEach(r => { if (r.checked) appData.ttlHours = Number(r.value); });
       appData.claimLock = g("claimLockInput").checked;
@@ -4670,6 +4677,7 @@ var qrcode = function() {
       [/^(heading|title|ခေါင်းစဉ်)$/i, "heading"],
       [/^(letter|message|စာ|စာသား)$/i, "letter"],
       [/^(media|photo|video|image|url|ဓာတ်ပုံ|ဗီဒီယို)$/i, "media"],
+      [/^(label|linkname)$/i, "label"],
       [/^(open|envelope)$/i, "open"],
       [/^(timer|countdown)$/i, "timer"],
       [/^(pin|password|lock|passcode)$/i, "pin"],
@@ -4730,6 +4738,7 @@ var qrcode = function() {
       if (d.heading) { appData.heading = d.heading; filled++; }
       if (d.letter) { appData.letter = d.letter; filled++; }
       if (d.surprise) { appData.surprise = d.surprise; filled++; }
+      if (d.label) { appData.linkLabel = d.label.slice(0, 80); filled++; }
       if (d.pin && /^\d{3,6}$/.test(d.pin)) { appData.lockPin = d.pin; appData.revealStyle = "lock"; filled++; }
       if (d.clue) { appData.lockClue = d.clue; filled++; }
       if (d.reveal && ["gift", "scratch", "lock", "none"].includes(d.reveal.toLowerCase())) { appData.revealStyle = d.reveal.toLowerCase(); filled++; }
@@ -5402,6 +5411,7 @@ var qrcode = function() {
       document.getElementsByName("revealStyle").forEach(r => { r.checked = (r.value === (appData.revealStyle || "gift")); });
       document.getElementById("inputSurprise").value = appData.surprise || "";
       document.getElementById("inputHoldLabel").value = appData.holdLabel || "";
+      document.getElementById("inputLinkLabel").value = appData.linkLabel || "";
       document.getElementById("inputOpenLabel").value = appData.openLabel || "";
       document.getElementsByName("ttlHours").forEach(r => { r.checked = (Number(r.value) === Number(appData.ttlHours || 72)); });
       document.getElementById("claimLockInput").checked = appData.claimLock !== false;
@@ -5558,14 +5568,17 @@ var qrcode = function() {
       try {
         const token = await getIdToken();
         const q = `?auth=${encodeURIComponent(token)}`;
-        const [gr, sr] = await Promise.all([
+        const [gr, sr, lr] = await Promise.all([
           fetch(`${dbBase()}/gifts.json${q}`),
-          fetch(`${dbBase()}/status.json${q}`)
+          fetch(`${dbBase()}/status.json${q}`),
+          fetch(`${dbBase()}/labels.json${q}`).catch(() => ({ ok: false }))
         ]);
         if (!gr.ok) return local;
         const gifts = (await gr.json()) || {};
         const status = sr.ok ? ((await sr.json()) || {}) : {};
+        const labels = lr && lr.ok ? ((await lr.json()) || {}) : {};
         Object.keys(gifts).forEach((id) => {
+          if (typeof labels[id] === "string" && labels[id]) gifts[id]._label = labels[id];
           const st = gifts[id] && gifts[id].resultToken ? status[gifts[id].resultToken] : null;
           if (st) gifts[id]._status = st;
         });
@@ -5655,6 +5668,7 @@ var qrcode = function() {
             fetch(`${dbBase()}/giftImages/${encodeURIComponent(id)}.json?auth=${encodeURIComponent(token)}`, { method: "DELETE" }).catch(() => { /* best effort */ });
             const tk = lastGifts[id] && lastGifts[id].resultToken;
             if (tk) fetch(`${dbBase()}/status/${encodeURIComponent(tk)}.json?auth=${encodeURIComponent(token)}`, { method: "DELETE" }).catch(() => { /* best effort */ });
+            fetch(`${dbBase()}/labels/${encodeURIComponent(id)}.json?auth=${encodeURIComponent(token)}`, { method: "DELETE" }).catch(() => { /* best effort */ });
             const map = readLocalMap();
             delete map[id];
             writeLocalMap(map);
@@ -5665,14 +5679,18 @@ var qrcode = function() {
       renderRecentLinks();
     }
 
-    async function renderRecentLinks() {
-      const map = await fetchAllGifts();
+    async function renderRecentLinks(useCache) {
+      const map = useCache === true ? lastGifts : await fetchAllGifts();
       lastGifts = map;
-      const entries = Object.entries(map).sort((a, b) => (b[1].createdAt || 0) - (a[1].createdAt || 0));
-      document.getElementById("batchCountBadge").textContent = `${entries.length} links`;
+      const total = Object.keys(map).length;
+      const q = ((document.getElementById("linkSearch") || {}).value || "").trim().toLowerCase();
+      const entries = Object.entries(map)
+        .filter(([id, it]) => !q || [it._label, it.nickname, it.sender, id].some((v) => String(v || "").toLowerCase().includes(q)))
+        .sort((a, b) => (b[1].createdAt || 0) - (a[1].createdAt || 0));
+      document.getElementById("batchCountBadge").textContent = q ? `${entries.length}/${total} links` : `${total} links`;
       const list = document.getElementById("recentLinksList");
       if (!entries.length) {
-        list.innerHTML = "မထုတ်ရသေးပါ။";
+        list.innerHTML = q ? "ရှာမတွေ့ပါ။" : "မထုတ်ရသေးပါ။";
         updatePurgeUi();
         return;
       }
@@ -5689,7 +5707,7 @@ var qrcode = function() {
              </div>`
           : `<div class="shrink-0 flex gap-1">
                <button type="button" data-copy-url="${escapeAttr(url)}" onclick="copyFromAttr(this)" class="st-circle" ${small} aria-label="Copy link">${ICON_COPY}</button>
-               <button type="button" data-url="${escapeAttr(url)}" onclick="showQr(this.dataset.url, 'Link QR Code')" class="st-circle light" ${small} aria-label="QR code">${ICON_QR}</button>
+               <button type="button" data-url="${escapeAttr(url)}" data-title="${escapeAttr(item._label || item.nickname || "Link QR Code")}" onclick="showQr(this.dataset.url, this.dataset.title)" class="st-circle light" ${small} aria-label="QR code">${ICON_QR}</button>
                <button type="button" data-id="${escapeAttr(id)}" onclick="startEdit(this.dataset.id)" class="st-circle light" ${small} aria-label="Edit link">${ICON_EDIT}</button>
                <button type="button" data-id="${escapeAttr(id)}" onclick="askDelete(this.dataset.id)" class="st-circle light" ${small} aria-label="Delete link">${ICON_TRASH}</button>
              </div>`;
@@ -5698,7 +5716,8 @@ var qrcode = function() {
           <div class="link-row ${confirming ? "danger" : ""}">
             <span class="link-avatar" style="background-color:${t.bgColor}; background-image:${t.bgImage};">${t.icon}</span>
             <div class="min-w-0 flex-1" ${item.resultToken && !confirming ? `data-id="${escapeAttr(id)}" onclick="openResultsFromAdmin(this.dataset.id)" style="cursor:pointer"` : ""}>
-              <div class="text-[13px] font-bold truncate" style="color:#1c1c1c">${escapeAttr(item.nickname)}</div>
+              <div class="text-[13px] font-bold truncate" style="color:#1c1c1c">${escapeAttr(item._label || item.nickname)}</div>
+              ${item._label ? `<div class="text-[11px] st-sub truncate burmese-text">👤 ${escapeAttr(item.nickname)}${item.createdAt ? " · 📅 " + escapeAttr(fmtDate(item.createdAt)) : ""}</div>` : (item.createdAt ? `<div class="text-[11px] st-sub">📅 ${escapeAttr(fmtDate(item.createdAt))}</div>` : "")}
               <div class="text-[11px] st-sub burmese-text">${confirming ? "ဖျက်ရင် လက်ခံသူ link ချက်ချင်း ပျက်မယ်။ သေချာလား?" : remainingLabel(item) + (prog ? " · " + prog : "")}</div>
               ${item.resultToken && !confirming ? '<div class="text-[11px] st-sub burmese-text">👁 ဖြေထားတာ ကြည့်ရန် နှိပ်ပါ</div>' : ""}
             </div>
@@ -5728,6 +5747,7 @@ var qrcode = function() {
           fetch(`${dbBase()}/giftImages/${encodeURIComponent(id)}.json?auth=${encodeURIComponent(token)}`, { method: "DELETE" }).catch(() => { /* best effort */ });
           const tk = lastGifts[id] && lastGifts[id].resultToken;
           if (tk) fetch(`${dbBase()}/status/${encodeURIComponent(tk)}.json?auth=${encodeURIComponent(token)}`, { method: "DELETE" }).catch(() => { /* best effort */ });
+          fetch(`${dbBase()}/labels/${encodeURIComponent(id)}.json?auth=${encodeURIComponent(token)}`, { method: "DELETE" }).catch(() => { /* best effort */ });
         }
         const map = readLocalMap();
         delete map[id];
@@ -5775,6 +5795,7 @@ var qrcode = function() {
         delete payload.firstViewedAt;
         delete payload.answers;
         delete payload.progress;
+        delete payload.linkLabel;
         if (payload.revealStyle === "lock" && payload.lockPin) {
           payload.lockHash = await sha256Hex(`${payload.lockPin}:${id}`);
           payload.lockLen = String(payload.lockPin).length;
@@ -5809,6 +5830,8 @@ var qrcode = function() {
           }
         }
 
+        const labelSaved = appData.linkLabel ? await saveLabel(id, appData.linkLabel) : true;
+
         const shortUrl = buildShortUrl(id);
         document.getElementById("shareUrlInput").value = shortUrl;
         document.getElementById("resultUrlInput").value = buildResultUrl(id, payload.resultToken);
@@ -5816,7 +5839,7 @@ var qrcode = function() {
         document.getElementById("genStatusBadge").textContent =
           `ID: ${id} • ${CATEGORIES[theme.category].label} / ${theme.name} • ${hasFirebase() ? "Firebase Live" : "Local Demo"}`;
         renderRecentLinks();
-        showToast(`Generated short link (?id=${id})`);
+        showToast(labelSaved === false ? "Link ထုတ်ပြီးပါပြီ၊ ဒါပေမဲ့ နာမည် မသိမ်းနိုင်ပါ (Firebase Rules မှာ labels ထည့်ပါ)" : `Generated short link (?id=${id})`);
       } catch (err) {
         showToast(err.message || "Save မအောင်မြင်ပါ။ Firebase Rules / URL ပြန်စစ်ပါ။");
       } finally {
@@ -6393,6 +6416,7 @@ var qrcode = function() {
         appData.bgImageData = safeImageDataUrl(imgs.bg) || null;
         appData.mediaUpload = safeImageDataUrl(imgs.media) || null;
         appData.lockPin = "";
+        appData.linkLabel = await fetchLabel(id);
         activeAdminCategory = getTheme(appData.themeId).category;
         applyTheme(appData.themeId);
         populateAdminForm();
@@ -6493,6 +6517,7 @@ var qrcode = function() {
           };
           await fetch(`${dbBase()}/status/${encodeURIComponent(rec.resultToken)}/meta.json${auth}`, { method: "PATCH", headers: json, body: JSON.stringify(meta) }).catch(() => { /* result page still works */ });
         }
+        const labelOk = await saveLabel(id, appData.linkLabel);
         const map = readLocalMap();
         delete map[id];
         writeLocalMap(map);
@@ -6502,7 +6527,7 @@ var qrcode = function() {
         applyTheme(appData.themeId);
         populateAdminForm();
         updateEditUi();
-        showToast("ပြင်ပြီးပါပြီ ✅ Link အတူတူပဲ၊ လက်ခံသူ refresh လုပ်ရင် အသစ်မြင်မယ်။");
+        showToast(labelOk === false ? "ပြင်ပြီးပါပြီ ✅ ဒါပေမဲ့ နာမည် မသိမ်းနိုင်ပါ (Firebase Rules မှာ labels ထည့်ပါ)" : "ပြင်ပြီးပါပြီ ✅ Link အတူတူပဲ၊ လက်ခံသူ refresh လုပ်ရင် အသစ်မြင်မယ်။");
         showAdminTab("links");
       } catch (err) {
         showToast(err.message || "သိမ်းလို့မရပါ။");
@@ -6522,6 +6547,38 @@ var qrcode = function() {
       const id = resultCtx.id;
       closeResults();
       startEdit(id);
+    }
+
+    // ===== Private link names (stored in labels/<id>, readable only by the admin) =====
+    async function saveLabel(id, label) {
+      if (!hasFirebase()) return null;
+      try {
+        const token = await getIdToken();
+        const url = `${dbBase()}/labels/${encodeURIComponent(id)}.json?auth=${encodeURIComponent(token)}`;
+        const text = String(label || "").trim().slice(0, 80);
+        const res = text
+          ? await fetch(url, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(text) })
+          : await fetch(url, { method: "DELETE" });
+        return res.ok;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    async function fetchLabel(id) {
+      try {
+        const token = await getIdToken();
+        const res = await fetch(`${dbBase()}/labels/${encodeURIComponent(id)}.json?auth=${encodeURIComponent(token)}`);
+        if (res.ok) {
+          const v = await res.json();
+          return typeof v === "string" ? v : "";
+        }
+      } catch (e) { /* ignore */ }
+      return "";
+    }
+
+    function fmtDate(ms) {
+      try { return new Date(ms).toLocaleDateString([], { month: "short", day: "numeric" }); } catch (e) { return ""; }
     }
 
     // ===== Short helpers =====
@@ -6822,7 +6879,8 @@ var qrcode = function() {
         return;
       }
       nameEl.textContent = meta.nickname || "";
-      subEl.textContent = meta.sender ? `From ${meta.sender}` : "";
+      const lbl = resultCtx.admin && lastGifts[resultCtx.id] && lastGifts[resultCtx.id]._label;
+      subEl.textContent = (lbl ? `📌 ${lbl} · ` : "") + (meta.sender ? `From ${meta.sender}` : "");
       const pr = st.progress || {};
       const line = (label, ms) => `<div class="res-line"><span class="burmese-text">${label}</span><b>${ms ? escapeAttr(fmtTime(ms)) : "—"}</b></div>`;
       const claimed = resultCtx.admin && lastGifts[resultCtx.id] && lastGifts[resultCtx.id].claimedBy;
